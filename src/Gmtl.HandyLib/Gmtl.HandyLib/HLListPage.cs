@@ -19,12 +19,23 @@ namespace Gmtl.HandyLib
     {
         private readonly List<T> itemsOnPage;
 
-        public static int DefaultPageSize = 20;
+        /// <summary>
+        /// Default page size
+        /// </summary>
+        public const int DefaultPageSize = 20;
 
         /// <summary>
         /// Creates empty page
         /// </summary>
         public HLListPage() : this(Enumerable.Empty<T>(), 0, 1, DefaultPageSize) { }
+
+        /// <summary>
+        /// Gets new empty <see cref="HLListPage{T}"/> instance.
+        /// </summary>
+        public static HLListPage<T> Empty
+        {
+            get { return new HLListPage<T>(); }
+        }
 
         /// <summary>
         /// Creates one page based on input
@@ -33,7 +44,7 @@ namespace Gmtl.HandyLib
         public HLListPage(IEnumerable<T> items) : this(items, items.Count(), 1, items.Count()) { }
 
         /// <summary>
-        /// 
+        /// Initializes a new instance of the <see cref="HLListPage{T}"/> class that contains a subset of a superset of items.
         /// </summary>
         /// <param name="items"></param>
         /// <param name="totalCount"></param>

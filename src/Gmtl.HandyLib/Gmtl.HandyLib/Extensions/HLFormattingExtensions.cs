@@ -7,7 +7,7 @@
 using System;
 using System.Globalization;
 
-namespace Gmtl.HandyLib
+namespace Gmtl.HandyLib.Extensions
 {
     public static class HLFormattingExtensions
     {

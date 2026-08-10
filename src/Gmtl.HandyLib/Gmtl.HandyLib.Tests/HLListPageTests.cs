@@ -51,6 +51,27 @@ namespace Gmtl.HandyLib.Tests
         }
 
         [Test]
+        public void HLListPage_Empty_ShouldReturnEmptyPage()
+        {
+            HLListPage<int> page = HLListPage<int>.Empty;
+
+            Assert.That(page.IsEmpty);
+            Assert.That(page.Count, Is.EqualTo(0));
+            Assert.That(page.TotalCount, Is.EqualTo(0));
+            Assert.That(page.PageNumber, Is.EqualTo(1));
+            Assert.That(page.PageSize, Is.EqualTo(HLListPage<int>.DefaultPageSize));
+        }
+
+        [Test]
+        public void HLListPage_Empty_ShouldReturnNewInstanceEachTime()
+        {
+            HLListPage<int> page1 = HLListPage<int>.Empty;
+            HLListPage<int> page2 = HLListPage<int>.Empty;
+
+            Assert.That(page1, Is.Not.SameAs(page2));
+        }
+
+        [Test]
         public void HLListPage_NullItems_ShouldThrowArgumentNullException()
         {
             Assert.Throws<ArgumentNullException>(() => new HLListPage<int>(null, 0, 1, 10));

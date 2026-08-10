@@ -214,9 +214,19 @@
             </summary>
             <typeparam name="T">List item type</typeparam>
         </member>
+        <member name="F:Gmtl.HandyLib.HLListPage`1.DefaultPageSize">
+            <summary>
+            Default page size
+            </summary>
+        </member>
         <member name="M:Gmtl.HandyLib.HLListPage`1.#ctor">
             <summary>
             Creates empty page
+            </summary>
+        </member>
+        <member name="P:Gmtl.HandyLib.HLListPage`1.Empty">
+            <summary>
+            Gets new empty <see cref="T:Gmtl.HandyLib.HLListPage`1"/> instance.
             </summary>
         </member>
         <member name="M:Gmtl.HandyLib.HLListPage`1.#ctor(System.Collections.Generic.IEnumerable{`0})">
@@ -227,7 +237,7 @@
         </member>
         <member name="M:Gmtl.HandyLib.HLListPage`1.#ctor(System.Collections.Generic.IEnumerable{`0},System.Int32,System.Int32,System.Int32)">
             <summary>
-            
+            Initializes a new instance of the <see cref="T:Gmtl.HandyLib.HLListPage`1"/> class that contains a subset of a superset of items.
             </summary>
             <param name="items"></param>
             <param name="totalCount"></param>

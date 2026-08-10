@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Gmtl.HandyLib.Extensions;
 using NUnit.Framework;
 
 namespace Gmtl.HandyLib.Tests
