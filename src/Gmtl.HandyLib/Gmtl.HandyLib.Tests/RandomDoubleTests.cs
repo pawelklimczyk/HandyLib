@@ -33,8 +33,11 @@ namespace Gmtl.HandyLib.Tests
                 values.Add(HLRandomizer.RandomDouble.Next(1, 100000000));
             }
 
+            // Checks the generator is not degenerate (constant, short cycle), not that collisions are impossible:
+            // 1000 draws from 1e8 values collide at least once ~0.5% of the time (birthday problem), which made
+            // an "all distinct" assertion flaky. More than 10 duplicates has a probability of effectively zero.
             int distinct = values.Distinct().Count();
-            Assert.True(distinct == values.Count);
+            Assert.That(distinct, Is.GreaterThanOrEqualTo(values.Count - 10));
         }
 
         [TestCase(1.1, 2.1)]
