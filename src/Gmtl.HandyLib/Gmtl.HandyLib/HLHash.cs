@@ -64,6 +64,7 @@ namespace Gmtl.HandyLib
             }
         }
 
+        /// <remarks>Use a salt of at least 8 bytes: .NET Framework and .NET Core 3.1 throw <see cref="ArgumentException"/> for shorter salts, .NET 6+ accept them.</remarks>
         public static string ComputeHashWithSalt(string input, byte[] salt)
         {
             byte[] hash = ComputeHashWithSaltBytes(input, salt);

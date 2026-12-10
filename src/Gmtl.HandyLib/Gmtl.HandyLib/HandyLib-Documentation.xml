@@ -8,6 +8,18 @@
             <summary>
             Cache can be initialized via initializeFunc method or by Insert method. The initializer runs lazily on first access of any member.
             </summary>
+            <remarks>
+            <para>
+            <b>The cached data is shared, not per instance.</b> The data, the list and the lock are <c>static</c>,
+            and C# keeps a separate copy of static fields for each closed generic type. So every
+            <c>new Cache&lt;int, Product&gt;()</c> in the process reads and writes the same store, while
+            <c>Cache&lt;int, Order&gt;</c> has a store of its own. Creating a new instance never gives an empty cache.
+            </para>
+            <para>
+            The initializer runs at most once per closed type: whichever instance touches the cache first decides.
+            If an instance created without an initializer is used first, a later instance's initializer is never called.
+            </para>
+            </remarks>
             <typeparam name="TKey"></typeparam>
             <typeparam name="TData"></typeparam>
         </member>
@@ -207,6 +219,9 @@
             The computed hash is different each time because the salt is generated dynamically
             </summary>
             <param name="input">input to hash</param>
+        </member>
+        <member name="M:Gmtl.HandyLib.HLHash.ComputeHashWithSalt(System.String,System.Byte[])">
+            <remarks>Use a salt of at least 8 bytes: .NET Framework and .NET Core 3.1 throw <see cref="T:System.ArgumentException"/> for shorter salts, .NET 6+ accept them.</remarks>
         </member>
         <member name="T:Gmtl.HandyLib.HLListPage`1">
             <summary>

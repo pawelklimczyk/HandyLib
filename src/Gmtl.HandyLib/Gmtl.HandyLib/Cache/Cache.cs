@@ -8,18 +8,39 @@ namespace Gmtl.HandyLib.Cache
     /// <summary>
     /// Cache can be initialized via initializeFunc method or by Insert method. The initializer runs lazily on first access of any member.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>The cached data is shared, not per instance.</b> The data, the list and the lock are <c>static</c>,
+    /// and C# keeps a separate copy of static fields for each closed generic type. So every
+    /// <c>new Cache&lt;int, Product&gt;()</c> in the process reads and writes the same store, while
+    /// <c>Cache&lt;int, Order&gt;</c> has a store of its own. Creating a new instance never gives an empty cache.
+    /// </para>
+    /// <para>
+    /// The initializer runs at most once per closed type: whichever instance touches the cache first decides.
+    /// If an instance created without an initializer is used first, a later instance's initializer is never called.
+    /// </para>
+    /// </remarks>
     /// <typeparam name="TKey"></typeparam>
     /// <typeparam name="TData"></typeparam>
     public class Cache<TKey, TData> : ICache<TKey, TData>
     {
+        // Per instance: only these two settings. Everything below them is shared (see remarks above).
         private readonly Func<Dictionary<TKey, TData>> _initializerFunction;
         private readonly bool _autoMaintainList;
+
+        // SHARED STATE: static, so one copy per closed generic type (Cache<int, Product> etc.), used by all its instances.
+        // Callers and tests rely on this sharing; making these instance fields would be a breaking change.
         private static Dictionary<TKey, TData> _data = new Dictionary<TKey, TData>();
+
+        // Shared snapshot of _data.Values, rebuilt (as a new list) after each write by an instance that has
+        // autoMaintainList on. A write through an instance with it off leaves this list stale.
         private static List<TData> _inCacheList = new List<TData>();
 
+        // Shared: once any instance has initialized this closed type, no other instance's initializer runs.
         private static volatile bool _isInitialized = false;
-        // One lock guards every read and write of _data/_inCacheList: Dictionary is not safe for
-        // concurrent writers, nor for a reader running alongside a writer.
+
+        // Shared lock: one lock guards every read and write of _data/_inCacheList across all instances, because
+        // Dictionary is not safe for concurrent writers, nor for a reader running alongside a writer.
         private static readonly object _lock = new object();
 
         public bool Empty => Count == 0;

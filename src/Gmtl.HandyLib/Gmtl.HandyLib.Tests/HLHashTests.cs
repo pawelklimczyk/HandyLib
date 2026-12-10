@@ -21,7 +21,7 @@ public class HLHashTests
     [TestCaseSource(nameof(TestCases))]
     public void HLHash_providingSameInputAndSameSalt_shouldGenerateSameHash(string input)
     {
-        byte[] salt1 = Encoding.UTF8.GetBytes("salt1");
+        byte[] salt1 = Encoding.UTF8.GetBytes("salt1-16-bytes!"); // >= 8 bytes: required on .NET Framework / Core 3.1
 
         string hash1 = HLHash.ComputeHashWithSalt(input, salt1);
         string hash2 = HLHash.ComputeHashWithSalt(input, salt1);
