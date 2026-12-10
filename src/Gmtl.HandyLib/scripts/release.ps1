@@ -156,7 +156,9 @@ try {
 
   Write-Step "Packing $PackageId $newVersion (local pre-flight; CI builds the published package)"
   if (Test-Path $outDir) { Remove-Item $outDir -Recurse -Force }
-  Invoke-Checked 'dotnet pack' { dotnet pack $csproj -c Release -o $outDir --nologo }
+  # GeneratePackageOnBuild=false: with it on, pack skips its own build and packs whatever is in bin/
+  # (the test build does not compile netstandard2.0, so that asset would be stale or missing).
+  Invoke-Checked 'dotnet pack' { dotnet pack $csproj -c Release -p:GeneratePackageOnBuild=false -o $outDir --nologo }
   $nupkg = Join-Path $outDir "$PackageId.$newVersion.nupkg"
   if (-not (Test-Path $nupkg)) { throw "Expected package not found: $nupkg" }
 

@@ -45,8 +45,10 @@ jobs:
       - name: Test
         run: dotnet test Gmtl.HandyLib.Tests/Gmtl.HandyLib.Tests.csproj -c Release
 
+      # GeneratePackageOnBuild=false: with it on, pack skips its own build and packs what is in bin/,
+      # and the test build above does not compile the netstandard2.0 asset (NU5026).
       - name: Pack
-        run: dotnet pack Gmtl.HandyLib/Gmtl.HandyLib.csproj -c Release -o ${{ github.workspace }}/out
+        run: dotnet pack Gmtl.HandyLib/Gmtl.HandyLib.csproj -c Release -p:GeneratePackageOnBuild=false -o ${{ github.workspace }}/out
 
       - name: Upload packages
         uses: actions/upload-artifact@v4
