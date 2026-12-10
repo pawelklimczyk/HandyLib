@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   publish:
-    # Windows: the net462 test run needs .NET Framework, and HLCrypter tests use DPAPI.
+    # Windows: the net462/net48 test runs need .NET Framework, and HLCrypter tests use DPAPI.
     runs-on: windows-latest
     permissions:
       id-token: write   # GitHub OIDC token for NuGet/login

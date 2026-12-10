@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 	<PropertyGroup>
-		<!-- One leg per library build: net462 exercises the library's net461 asset (the test SDK/adapter need net462+). -->
-		<TargetFrameworks>net462;net8.0;net10.0</TargetFrameworks>
+		<!-- One leg per library build: net462 exercises the library's net461 asset (the test SDK/adapter need net462+), net48 its net48 asset. -->
+		<TargetFrameworks>net462;net48;net8.0;net10.0</TargetFrameworks>
 		<LangVersion>latest</LangVersion>
 		<IsPackable>false</IsPackable>
 		<AssemblyVersion>1.99.0.0</AssemblyVersion>
@@ -26,7 +26,7 @@
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.5.0" />
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+	<ItemGroup Condition="'$(TargetFramework)' == 'net462' Or '$(TargetFramework)' == 'net48'">
 		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
 		<Reference Include="System.Security" />
 		<!-- Tests parse JSON with System.Text.Json, which is in-box only on .NET Core 3.0+. -->

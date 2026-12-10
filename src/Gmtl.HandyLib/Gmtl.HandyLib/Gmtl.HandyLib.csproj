@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 	<PropertyGroup>
-		<TargetFrameworks>netstandard2.0;net461;net8.0;net10.0</TargetFrameworks>
+		<TargetFrameworks>netstandard2.0;net461;net48;net8.0;net10.0</TargetFrameworks>
 		<Version>1.0.170</Version>
 		<GenerateAssemblyInfo>true</GenerateAssemblyInfo>
 		<Authors>Paweł Klimczyk</Authors>
@@ -19,7 +19,7 @@
 		<PackageReleaseNotes>1.1.0
 
 BREAKING
-- Target frameworks: now netstandard2.0, net461, net8.0, net10.0. Dropped netcoreapp3.1, net6.0 and net7.0 (end of support). Apps on those runtimes now get the netstandard2.0 build, which has no SerializeToJson, DeserializeFromJson or SerializeException.
+- Target frameworks: now netstandard2.0, net461, net48, net8.0, net10.0 (net48 is new: .NET Framework 4.8/4.8.1 apps get a dedicated build). Dropped netcoreapp3.1, net6.0 and net7.0 (end of support). Apps on those runtimes now get the netstandard2.0 build, which has no SerializeToJson, DeserializeFromJson or SerializeException.
 - HLDateTime.NowUnixTimestamp returns UTC-based seconds (was local time, off by the UTC offset).
 - HLTasks.PrimitiveSleep: parameter renamed minutes to seconds (it always slept seconds). Calls using the named argument must be updated.
 - Cache: the initializer now runs on first access of any member, not only FindBy. FindBy treats page values below 1 as page 1.
@@ -64,14 +64,14 @@ FIXES
 		<DefineConstants>RELEASE</DefineConstants>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(TargetFramework)' == 'net461'">
+	<PropertyGroup Condition="'$(TargetFramework)' == 'net461' Or '$(TargetFramework)' == 'net48'">
 		<DefineConstants>NET45;NETFULL</DefineConstants>
 	</PropertyGroup>
 	<PropertyGroup Condition=" '$(TargetFramework)' == 'netstandard2.0'">
 		<DefineConstants>NETCORE;NETSTANDARD;NETSTANDARD2_0</DefineConstants>
 	</PropertyGroup>
 	
-	<ItemGroup Condition="'$(TargetFramework)' == 'net461' ">
+	<ItemGroup Condition="'$(TargetFramework)' == 'net461' Or '$(TargetFramework)' == 'net48'">
 		<Reference Include="mscorlib" />
 		<Reference Include="System" />
 		<Reference Include="System.Configuration" />
@@ -84,7 +84,7 @@ FIXES
 		<Reference Include="System.Xml" />
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(TargetFramework)' == 'net461'">
+	<ItemGroup Condition="'$(TargetFramework)' == 'net461' Or '$(TargetFramework)' == 'net48'">
 		<PackageReference Include="System.Security.Cryptography.ProtectedData">
 			<Version>4.5.0</Version>
 		</PackageReference>
@@ -124,7 +124,7 @@ FIXES
 		XML docs: each target framework writes its own file (SDK default, obj/<Configuration>/<tfm>/), so the parallel
 		per-TFM builds no longer race on one shared path (CS0016). That per-TFM file is also what goes into the package.
 		The committed HandyLib-Documentation.xml (input for HandyLib-Documentation.md) is copied from net10.0 alone:
-		it is the only build with every public API (the JSON methods are absent from netstandard2.0 and net461).
+		it is the only build with every public API (the JSON methods are absent from netstandard2.0, net461 and net48).
 	-->
 	<PropertyGroup>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
