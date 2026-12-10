@@ -38,6 +38,9 @@ namespace Gmtl.HandyLib.Tests.Validators
         [TestCase("+48 500 453 431 123 45")]                     // 16 digits
         [TestCase("00 1234 5678 9012 3456")]                     // 00 + 16 digits
         [TestCase("1111111111111111111111111111111111111111")]   // 40 digits
+        [TestCase("\u0665\u0660\u0660\u0664\u0665\u0663\u0664\u0663\u0661")]   // Arabic-Indic digits
+        [TestCase("\uFF15\uFF10\uFF10\uFF14\uFF15\uFF13\uFF14\uFF13\uFF11")]   // fullwidth digits
+        [TestCase("+48 500 453 \u0664\u0663\u0661")]                                // mixed scripts
         public void HLPhoneValidator_shouldBeInvalidPhoneNumber(string input)
         {
             Assert.IsFalse(HLPhoneValidator.IsValidPhoneNumber(input));

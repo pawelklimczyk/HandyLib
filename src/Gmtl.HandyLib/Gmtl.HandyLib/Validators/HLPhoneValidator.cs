@@ -28,7 +28,8 @@
             {
                 input = input.Replace(" ", string.Empty).Replace("-", string.Empty).Replace("+", string.Empty).Replace("(", string.Empty).Replace(")", string.Empty);
                 foreach (var c in input.ToCharArray())
-                    if (!char.IsDigit(c))
+                    // ASCII 0-9 only: char.IsDigit also accepts other scripts' digits (e.g. Arabic-Indic, fullwidth).
+                    if (c < '0' || c > '9')
                         return false;
 
                 if (input.StartsWith("00", System.StringComparison.Ordinal))
