@@ -57,23 +57,6 @@ public class HLHashTests
         Assert.Throws<ArgumentNullException>(() => HLHash.ComputeHash(input));
     }
 
-    [TestCaseSource(nameof(TestCases))]
-    [Ignore("AppVeyor throw timeout error")]
-    public void HLHash_PerformanceTest(string input)
-    {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-
-        for (int i = 0; i < 100; i++)
-        {
-            HLHash.ComputeHash(input);
-        }
-
-        watch.Stop();
-        long elapsedMs = watch.ElapsedMilliseconds;
-
-        Assert.LessOrEqual(elapsedMs, 1000);
-    }
-
     private static IEnumerable<string> TestCases()
     {
         yield return "test";

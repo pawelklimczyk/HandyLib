@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using NUnit.Framework;
 
@@ -63,7 +64,6 @@ namespace Gmtl.HandyLib.Tests
         }
 
         [Test]
-        [Ignore("On AppVeyor it claims to have just 2 stack levels")]
         public void ExceptionHelper_providedExceptionWith5StackTrace_shouldSerializeIt()
         {
             //Arrange
@@ -111,31 +111,21 @@ namespace Gmtl.HandyLib.Tests
             Assert.That(xElements[1].Value, Is.EqualTo(innerExceptionMessage));
         }
         
+        // One stack frame per level. NoInlining plus work after the recursive call keeps the JIT
+        // from inlining or tail-calling it away in Release builds, which would drop frames.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static int DrillDownStackTrace(string exceptionMessage, int step)
+        {
+            if (step == 0)
+            {
+                throw new Exception(exceptionMessage);
+            }
+
+            return DrillDownStackTrace(exceptionMessage, step - 1) + 1;
+        }
+
         private Exception CreateExceptionWithStackTrace(string exceptionMessage, int depth = 0)
         {
-            Action<string, int> drillDownStackTrace2 = (s, i) => { };//dummy implementation
-
-            Action<string, int> drillDownStackTrace = (message, step) =>
-            {
-                if (step == 0)
-                {
-                    throw new Exception(exceptionMessage);
-                }
-
-                step--;
-                drillDownStackTrace2(message, step);
-            };
-
-            drillDownStackTrace2 = (message, step) =>
-            {
-                if (step == 0)
-                {
-                    throw new Exception(exceptionMessage);
-                }
-
-                step--;
-                drillDownStackTrace(message, step);
-            };
             try
             {
                 if (depth == 0)
@@ -143,7 +133,7 @@ namespace Gmtl.HandyLib.Tests
                     throw new Exception(exceptionMessage);
                 }
 
-                drillDownStackTrace(exceptionMessage, depth - 1);
+                DrillDownStackTrace(exceptionMessage, depth - 1);
 
                 return new Exception("Never reaches this point");
             }
