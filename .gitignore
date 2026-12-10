@@ -8,3 +8,5 @@
 src/Gmtl.HandyLib/artifacts
 CLAUDE.MD   
 .claude/
+
+.env_release

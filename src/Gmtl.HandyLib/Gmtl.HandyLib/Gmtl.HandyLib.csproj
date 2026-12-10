@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net461;net8.0;net10.0</TargetFrameworks>
-		<Version>2.0.0</Version>
+		<Version>1.0.170</Version>
 		<GenerateAssemblyInfo>true</GenerateAssemblyInfo>
 		<Authors>Paweł Klimczyk</Authors>
 		<RequireLicenseAcceptance>false</RequireLicenseAcceptance>
@@ -16,7 +16,7 @@
 		<Summary></Summary>
 		<PackageCopyright>Paweł Klimczyk 2015-2026</PackageCopyright>
 		<PackageTags></PackageTags>
-		<PackageReleaseNotes>2.0.0
+		<PackageReleaseNotes>1.1.0
 
 BREAKING
 - Target frameworks: now netstandard2.0, net461, net8.0, net10.0. Dropped netcoreapp3.1, net6.0 and net7.0 (end of support). Apps on those runtimes now get the netstandard2.0 build, which has no SerializeToJson, DeserializeFromJson or SerializeException.

@@ -1,0 +1,69 @@
+# Publishes Gmtl.HandyLib to nuget.org when a v<version> tag is pushed (scripts/release.ps1 does that).
+# Auth: nuget.org Trusted Publishing (OIDC). No API key is stored; NuGet/login exchanges the GitHub
+# OIDC token for a 1-hour API key. Requires a trusted publishing policy on nuget.org for
+# owner pawelklimczyk / repo HandyLib / workflow release.yml, and a repo secret NUGET_USER
+# holding the nuget.org profile name (not the email address).
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Windows: the net462 test run needs .NET Framework, and HLCrypter tests use DPAPI.
+    runs-on: windows-latest
+    permissions:
+      id-token: write   # GitHub OIDC token for NuGet/login
+      contents: read
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: src/Gmtl.HandyLib
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Check tag matches csproj version
+        run: |
+          $csproj = Get-Content Gmtl.HandyLib/Gmtl.HandyLib.csproj -Raw
+          $version = [regex]::Match($csproj, '<Version>\s*([^<\s]+)\s*</Version>').Groups[1].Value
+          if ("v$version" -ne '${{ github.ref_name }}') {
+            throw "Tag ${{ github.ref_name }} does not match csproj version $version"
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Test
+        run: dotnet test Gmtl.HandyLib.Tests/Gmtl.HandyLib.Tests.csproj -c Release
+
+      - name: Pack
+        run: dotnet pack Gmtl.HandyLib/Gmtl.HandyLib.csproj -c Release -o ${{ github.workspace }}/out
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ env.VERSION }}
+          path: ${{ github.workspace }}/out/
+
+      # Right before the push: the temporary key is valid for 1 hour.
+      - name: NuGet login (OIDC -> temporary API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      # Also pushes the matching .snupkg from the same folder.
+      - name: Push to nuget.org
+        run: >
+          dotnet nuget push "${{ github.workspace }}/out/Gmtl.HandyLib.${{ env.VERSION }}.nupkg"
+          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
