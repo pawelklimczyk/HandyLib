@@ -5,9 +5,18 @@
     /// </summary>
     public static class HLPhoneValidator
     {
+        private const int MinDigits = 9;
+
+        // E.164: an international number has at most 15 digits, country code included.
+        private const int MaxDigits = 15;
+
         /// <summary>
         /// Test if provided string is valid phone number
         /// </summary>
+        /// <remarks>
+        /// Spaces, dashes, parentheses and '+' are ignored. The number must have 9 to 15 digits (E.164 maximum);
+        /// a leading "00" international prefix stands in for '+' and does not count toward the limit.
+        /// </remarks>
         /// <param name="input"></param>
         /// <returns></returns>
         public static bool IsValidPhoneNumber(this string input)
@@ -18,13 +27,14 @@
             try
             {
                 input = input.Replace(" ", string.Empty).Replace("-", string.Empty).Replace("+", string.Empty).Replace("(", string.Empty).Replace(")", string.Empty);
-                char[] arr = input.ToCharArray();
-
                 foreach (var c in input.ToCharArray())
                     if (!char.IsDigit(c))
                         return false;
 
-                return input.Length >= 9;
+                if (input.StartsWith("00", System.StringComparison.Ordinal))
+                    input = input.Substring(2);
+
+                return input.Length >= MinDigits && input.Length <= MaxDigits;
             }
             catch
             {

@@ -22,6 +22,9 @@ namespace Gmtl.HandyLib.Tests.Validators
         [TestCase("+48 500 453 431")]
         [TestCase("(50) 7 453 431")]
         [TestCase("(+48) 500 453 431")]
+        [TestCase("+123456789012345")]         // 15 digits: E.164 maximum
+        [TestCase("0048 500 453 431")]         // 00 international prefix
+        [TestCase("00 123 456 789 012 345")]   // 00 + 15 digits: prefix does not count toward the limit
         public void HLPhoneValidator_shouldBeValidPhoneNumber(string input)
         {
             Assert.IsTrue(HLPhoneValidator.IsValidPhoneNumber(input));
@@ -31,6 +34,10 @@ namespace Gmtl.HandyLib.Tests.Validators
         [TestCase("test@test.com")]
         [TestCase("2134TRT")]
         [TestCase("56666999")]
+        [TestCase("1234567890123456")]                          // 16 digits
+        [TestCase("+48 500 453 431 123 45")]                     // 16 digits
+        [TestCase("00 1234 5678 9012 3456")]                     // 00 + 16 digits
+        [TestCase("1111111111111111111111111111111111111111")]   // 40 digits
         public void HLPhoneValidator_shouldBeInvalidPhoneNumber(string input)
         {
             Assert.IsFalse(HLPhoneValidator.IsValidPhoneNumber(input));

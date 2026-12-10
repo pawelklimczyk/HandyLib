@@ -759,6 +759,10 @@
             <summary>
             Test if provided string is valid phone number
             </summary>
+            <remarks>
+            Spaces, dashes, parentheses and '+' are ignored. The number must have 9 to 15 digits (E.164 maximum);
+            a leading "00" international prefix stands in for '+' and does not count toward the limit.
+            </remarks>
             <param name="input"></param>
             <returns></returns>
         </member>
