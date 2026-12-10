@@ -14,13 +14,34 @@
 		<Title>Gmtl.HandyLib</Title>
 		<Description>HandyLib makes developers life bit easier. Provides string and double values randomizer (test-data), exceptionHelper (serializing) and DateTime helper (Unix DateTime) and others</Description>
 		<Summary></Summary>
-		<PackageCopyright>Paweł Klimczyk 2015-2022</PackageCopyright>
+		<PackageCopyright>Paweł Klimczyk 2015-2026</PackageCopyright>
 		<PackageTags></PackageTags>
-		<PackageReleaseNotes></PackageReleaseNotes>
+		<PackageReleaseNotes>2.0.0
+
+BREAKING
+- Target frameworks: now netstandard2.0, net461, net8.0, net10.0. Dropped netcoreapp3.1, net6.0 and net7.0 (end of support). Apps on those runtimes now get the netstandard2.0 build, which has no SerializeToJson, DeserializeFromJson or SerializeException.
+- HLDateTime.NowUnixTimestamp returns UTC-based seconds (was local time, off by the UTC offset).
+- HLTasks.PrimitiveSleep: parameter renamed minutes to seconds (it always slept seconds). Calls using the named argument must be updated.
+- Cache: the initializer now runs on first access of any member, not only FindBy. FindBy treats page values below 1 as page 1.
+- HLString.FilterHtml drops javascript:, vbscript: and data: attribute values and on* event handlers even when the attribute is allowed, and removes script/style content when those tags are not allowed.
+- HLPhoneValidator accepts 9 to 15 ASCII digits (E.164); longer numbers and non-ASCII digits are rejected.
+- HLHash.ValidateHash returns false for null or malformed hashes instead of throwing.
+- HLFileContentHelper.GetContentTypeFromFilename matches the real file extension, case-insensitively.
+
+FIXES
+- Cache: a single lock now guards all reads and writes (concurrent insert and delete could corrupt the store).
+- RandomDouble: Next(min, max) no longer returns only min or max; precision applies to the result.
+- RandomString: lengths are uniform over [min, max] (they were skewed short).
+- HLExceptionHelper.ToXmlString: works for nested and generic exception types; includes every inner exception of an AggregateException.
+- HLString: RemoveAccents removes characters mapped to nothing (such as Cyrillic hard and soft signs) and keeps whitespace-only input; ReplaceMulti and RemoveUnicode accept null.
+- HLListPage: the single-argument constructor throws ArgumentNullException for items and enumerates its source once.
+- HLStringValidator.ContainsWebsiteUrl: regex no longer contains stray JavaScript /.../g delimiters.
+- HLSoftwareMetrics.Version returns an empty string instead of throwing when there is no entry assembly.
+- HLHash: constant-time comparison; uses Rfc2898DeriveBytes.Pbkdf2 on .NET 6+. Still PBKDF2-HMAC-SHA1, so hashes created by 1.x keep validating.</PackageReleaseNotes>
 		<PackageIconUrl></PackageIconUrl>
 		<PackageProjectUrl>https://github.com/pawelklimczyk/HandyLib</PackageProjectUrl>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-		<Copyright>Paweł Klimczyk, 2015-2022</Copyright>
+		<Copyright>Paweł Klimczyk, 2015-2026</Copyright>
 		<RepositoryType>git</RepositoryType>
 		<Company>GEMOTIAL</Company>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
