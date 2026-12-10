@@ -188,7 +188,7 @@ try {
   if (-not $Yes) {
     Write-Host ''
     Write-Host "Pushing tag $tag publishes to nuget.org; a published version can only be unlisted, never re-used." -ForegroundColor Yellow
-    $answer = Read-Host "Release $PackageId $newVersion? Type 'yes' to continue"
+    $answer = Read-Host "Release $PackageId ${newVersion}? Type 'yes' to continue"
     if ($answer -ne 'yes') { throw "Release cancelled by user." }
   }
 
