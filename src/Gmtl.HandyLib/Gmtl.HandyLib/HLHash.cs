@@ -18,11 +18,8 @@ namespace Gmtl.HandyLib
         {
             byte[] salt = GenerateSalt();
 
-            using (Rfc2898DeriveBytes pbkdf2 = new Rfc2898DeriveBytes(input, salt, _iterations))
-            {
-                byte[] hash = pbkdf2.GetBytes(_keySize);
-                return Convert.ToBase64String(salt) + ":" + Convert.ToBase64String(hash);
-            }
+            byte[] hash = DeriveKey(input, salt);
+            return Convert.ToBase64String(salt) + ":" + Convert.ToBase64String(hash);
         }
 
 
@@ -57,11 +54,8 @@ namespace Gmtl.HandyLib
                 return false;
             }
 
-            using (Rfc2898DeriveBytes pbkdf2 = new Rfc2898DeriveBytes(input, salt, _iterations))
-            {
-                byte[] computedHash = pbkdf2.GetBytes(_keySize);
-                return CompareByteArrays(hashToCheck, computedHash);
-            }
+            byte[] computedHash = DeriveKey(input, salt);
+            return CompareByteArrays(hashToCheck, computedHash);
         }
 
         /// <remarks>Use a salt of at least 8 bytes: .NET Framework and .NET Core 3.1 throw <see cref="ArgumentException"/> for shorter salts, .NET 6+ accept them.</remarks>
@@ -74,10 +68,25 @@ namespace Gmtl.HandyLib
 
         private static byte[] ComputeHashWithSaltBytes(string input, byte[] salt)
         {
+            return DeriveKey(input, salt);
+        }
+
+        /// <summary>
+        /// PBKDF2-HMAC-SHA1, <see cref="_iterations"/> rounds, <see cref="_keySize"/> bytes.
+        /// SHA1 is what the Rfc2898DeriveBytes(string, byte[], int) constructor has always used; it is kept so
+        /// hashes stored by earlier versions keep validating. Changing it requires a migration for stored hashes.
+        /// </summary>
+        private static byte[] DeriveKey(string input, byte[] salt)
+        {
+#if NET6_0_OR_GREATER
+            // The Rfc2898DeriveBytes constructors are obsolete from .NET 10 (SYSLIB0060); the static one-shot is the replacement.
+            return Rfc2898DeriveBytes.Pbkdf2(input, salt, _iterations, HashAlgorithmName.SHA1, _keySize);
+#else
             using (Rfc2898DeriveBytes pbkdf2 = new Rfc2898DeriveBytes(input, salt, _iterations))
             {
                 return pbkdf2.GetBytes(_keySize);
             }
+#endif
         }
 
         private static byte[] GenerateSalt()

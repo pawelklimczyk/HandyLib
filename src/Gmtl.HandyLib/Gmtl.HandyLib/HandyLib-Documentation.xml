@@ -223,6 +223,13 @@
         <member name="M:Gmtl.HandyLib.HLHash.ComputeHashWithSalt(System.String,System.Byte[])">
             <remarks>Use a salt of at least 8 bytes: .NET Framework and .NET Core 3.1 throw <see cref="T:System.ArgumentException"/> for shorter salts, .NET 6+ accept them.</remarks>
         </member>
+        <member name="M:Gmtl.HandyLib.HLHash.DeriveKey(System.String,System.Byte[])">
+            <summary>
+            PBKDF2-HMAC-SHA1, <see cref="F:Gmtl.HandyLib.HLHash._iterations"/> rounds, <see cref="F:Gmtl.HandyLib.HLHash._keySize"/> bytes.
+            SHA1 is what the Rfc2898DeriveBytes(string, byte[], int) constructor has always used; it is kept so
+            hashes stored by earlier versions keep validating. Changing it requires a migration for stored hashes.
+            </summary>
+        </member>
         <member name="T:Gmtl.HandyLib.HLListPage`1">
             <summary>
             Provides base class for 'pagination'

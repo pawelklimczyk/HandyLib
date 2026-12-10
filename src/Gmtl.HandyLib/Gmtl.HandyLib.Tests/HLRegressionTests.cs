@@ -194,6 +194,24 @@ namespace Gmtl.HandyLib.Tests
             Assert.IsFalse(HLHash.ValidateHash(hash, "password"));
         }
 
+        // Pinned outputs (PBKDF2-HMAC-SHA1, 10000 iterations, 32 bytes), captured before HLHash moved to
+        // Rfc2898DeriveBytes.Pbkdf2 on .NET 6+. Hashes already stored by callers must keep validating on every TFM.
+        [TestCase("password", "pinned-salt-0001", "r7NRtmwTnOkoOqiZBg8SNNb3npgtKMWOrFX/CLiiqEo=")]
+        [TestCase("zażółć gęślą jaźń", "pinned-salt-0002", "Ln0Ao6w+DqG4w+TqaaN3My0awxGuu8w3RWQWfmq5pN4=")]
+        public void ComputeHashWithSalt_ShouldMatchPinnedOutput(string input, string salt, string expected)
+        {
+            Assert.AreEqual(expected, HLHash.ComputeHashWithSalt(input, System.Text.Encoding.UTF8.GetBytes(salt)));
+        }
+
+        [Test]
+        public void ValidateHash_HashStoredByEarlierVersion_ShouldStillValidate()
+        {
+            const string storedHash = "WGIE113jm5P56JUQfJ35/gFqADwBcvAlY6ZejfOqbUI=:yYrAlg2I9TLZy76O4VeO+F0jvwfppUauFa6yI8aumFg=";
+
+            Assert.IsTrue(HLHash.ValidateHash(storedHash, "password"));
+            Assert.IsFalse(HLHash.ValidateHash(storedHash, "Password"));
+        }
+
         [Test]
         public void ValidateHash_NullInput_ShouldReturnFalse()
         {
