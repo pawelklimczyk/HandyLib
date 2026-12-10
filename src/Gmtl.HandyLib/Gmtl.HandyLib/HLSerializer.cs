@@ -5,7 +5,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Serialization;
 
-#if NETCOREAPP3_1_OR_GREATER
+#if NET5_0_OR_GREATER
 using System.Text.Json;
 using System.Text.Json.Serialization;
 #endif
@@ -117,7 +117,7 @@ namespace Gmtl.HandyLib
             return DeserializeFromXml<T>(File.ReadAllText(filename));
         }
 
-#if NETCOREAPP3_1_OR_GREATER
+#if NET5_0_OR_GREATER
         public static string SerializeToJson<T>(this T objectToSerialize, JsonSerializerOptions options = null)
         {
             if (options == null)
@@ -125,11 +125,7 @@ namespace Gmtl.HandyLib
                 options = new JsonSerializerOptions
                 {
                     PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-#if NET5_0_OR_GREATER
                     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-#else
-                    IgnoreNullValues = true
-#endif
                 };
             }
 
@@ -165,11 +161,7 @@ namespace Gmtl.HandyLib
             var options = new JsonSerializerOptions
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-#if NET5_0_OR_GREATER
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-#else
-                IgnoreNullValues = true
-#endif
             };
 
             return JsonSerializer.Serialize(dto, options);

@@ -72,7 +72,7 @@ namespace Gmtl.HandyLib.Tests.HLSerializerTests
             Assert.Throws<System.InvalidOperationException>(() => HLSerializer.DeserializeFromXml<SampleXmlTestClass>(invalidXml));
         }
 
-#if NETCOREAPP3_1_OR_GREATER
+#if NET5_0_OR_GREATER
         [Test]
         public void ShouldSerializeAndDeserializeJson()
         {
