@@ -14,7 +14,6 @@ namespace Gmtl.HandyLib.Tests
         {
             var stopwatch = Stopwatch.StartNew();
 
-            // Note: implementation uses TimeSpan.FromSeconds despite the "minutes" parameter name.
             await HLTasks.PrimitiveSleep(1);
 
             stopwatch.Stop();
@@ -26,7 +25,6 @@ namespace Gmtl.HandyLib.Tests
         {
             var stopwatch = Stopwatch.StartNew();
 
-            // Note: implementation uses TimeSpan.FromSeconds despite the "minutes" parameter name.
             await HLTasks.PrimitiveSleep(1, CancellationToken.None);
 
             stopwatch.Stop();

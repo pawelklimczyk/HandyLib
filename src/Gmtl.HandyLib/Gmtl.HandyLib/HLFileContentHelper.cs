@@ -61,7 +61,10 @@ namespace Gmtl.HandyLib
         {
             if (string.IsNullOrWhiteSpace(filename)) return null;
 
-            var mapping = _contentTypeMappings.SingleOrDefault(kv => filename.EndsWith(kv.Key));
+            int dotIndex = filename.LastIndexOf('.');
+            string extension = dotIndex >= 0 ? filename.Substring(dotIndex + 1).ToLowerInvariant() : null;
+
+            var mapping = _contentTypeMappings.FirstOrDefault(kv => kv.Key == extension);
 
             return !mapping.Equals(default(KeyValuePair<string, string>))
                 ? mapping.Value

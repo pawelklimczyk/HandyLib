@@ -6,7 +6,7 @@
     <members>
         <member name="T:Gmtl.HandyLib.Cache.Cache`2">
             <summary>
-            Cache cna by initialized via initializeFunc method or by Insert method
+            Cache can be initialized via initializeFunc method or by Insert method. The initializer runs lazily on first access of any member.
             </summary>
             <typeparam name="TKey"></typeparam>
             <typeparam name="TData"></typeparam>
@@ -25,7 +25,7 @@
             <param name="filterFunc"></param>
             <param name="orderFunc"></param>
             <param name="orderDirection"></param>
-            <param name="page"></param>
+            <param name="page">1-based page number; values below 1 are treated as 1</param>
             <param name="pageSize"></param>
             <returns></returns>
         </member>
@@ -120,11 +120,11 @@
         </member>
         <member name="P:Gmtl.HandyLib.HLDateTime.NowUnixTimestamp">
             <summary>
-            Return local Linux timestamp 
+            Return the current Unix timestamp (seconds since 1970-01-01 UTC)
             </summary>
             <remarks>
             <code>
-            int unixTimestamp = HLDateTime.NowUnixTimestamp;
+            long unixTimestamp = HLDateTime.NowUnixTimestamp;
             </code>
             </remarks>
         </member>
@@ -473,7 +473,7 @@
             <summary>
             Sleep for tasks with cancellation token support
             </summary>
-            <param name="minutes">sleep in minutes</param>
+            <param name="seconds">sleep duration in seconds</param>
             <param name="tokens">external tokens</param>
             <returns></returns>
         </member>

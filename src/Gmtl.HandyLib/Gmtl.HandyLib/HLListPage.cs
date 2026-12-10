@@ -41,7 +41,17 @@ namespace Gmtl.HandyLib
         /// Creates one page based on input
         /// </summary>
         /// <param name="items"></param>
-        public HLListPage(IEnumerable<T> items) : this(items, items.Count(), 1, items.Count()) { }
+        public HLListPage(IEnumerable<T> items) : this(ToListOrThrow(items), materialized: true) { }
+
+        private HLListPage(List<T> items, bool materialized) : this(items, items.Count, 1, items.Count) { }
+
+        private static List<T> ToListOrThrow(IEnumerable<T> items)
+        {
+            if (items == null)
+                throw new ArgumentNullException(nameof(items), "superset cannot be null.");
+
+            return items as List<T> ?? new List<T>(items);
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="HLListPage{T}"/> class that contains a subset of a superset of items.

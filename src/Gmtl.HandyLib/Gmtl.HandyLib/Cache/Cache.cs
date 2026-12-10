@@ -6,7 +6,7 @@ using Gmtl.HandyLib.Models;
 namespace Gmtl.HandyLib.Cache
 {
     /// <summary>
-    /// Cache cna by initialized via initializeFunc method or by Insert method
+    /// Cache can be initialized via initializeFunc method or by Insert method. The initializer runs lazily on first access of any member.
     /// </summary>
     /// <typeparam name="TKey"></typeparam>
     /// <typeparam name="TData"></typeparam>
@@ -17,13 +17,21 @@ namespace Gmtl.HandyLib.Cache
         private static Dictionary<TKey, TData> _data = new Dictionary<TKey, TData>();
         private static List<TData> _inCacheList = new List<TData>();
 
-        private static bool _isInitialized = false;
-        private static object _initializeLock = new object();
-        private static object _deleteLock = new object();
-        private static object _insertLock = new object();
+        private static volatile bool _isInitialized = false;
+        // One lock guards every read and write of _data/_inCacheList: Dictionary is not safe for
+        // concurrent writers, nor for a reader running alongside a writer.
+        private static readonly object _lock = new object();
 
-        public bool Empty => _data.Count == 0;
-        public long Count => _data.Count;
+        public bool Empty => Count == 0;
+
+        public long Count
+        {
+            get
+            {
+                EnsureInitialized();
+                lock (_lock) return _data.Count;
+            }
+        }
 
         public Cache() { }
 
@@ -49,15 +57,20 @@ namespace Gmtl.HandyLib.Cache
         /// <returns></returns>
         public Dictionary<TKey, TData> GetAll()
         {
-            return new Dictionary<TKey, TData>(_data);
+            EnsureInitialized();
+            lock (_lock) return new Dictionary<TKey, TData>(_data);
         }
 
         public List<TData> GetList()
         {
-            if (_autoMaintainList)
-                return _inCacheList;
+            EnsureInitialized();
+            lock (_lock)
+            {
+                if (_autoMaintainList)
+                    return _inCacheList;
 
-            return _data.Values.ToList();
+                return _data.Values.ToList();
+            }
         }
 
         /// <summary>
@@ -67,39 +80,43 @@ namespace Gmtl.HandyLib.Cache
         /// <param name="filterFunc"></param>
         /// <param name="orderFunc"></param>
         /// <param name="orderDirection"></param>
-        /// <param name="page"></param>
+        /// <param name="page">1-based page number; values below 1 are treated as 1</param>
         /// <param name="pageSize"></param>
         /// <returns></returns>
         public HLListPage<TData> FindBy<TOrder>(Func<TData, bool> filterFunc, Func<TData, TOrder> orderFunc = null, OrderDirection orderDirection = OrderDirection.Ascending, int page = 1, int pageSize = 10)
         {
-            int itemsToSkip = (page < 0 ? 1 : (page - 1)) * pageSize;
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = HLListPage<TData>.DefaultPageSize;
+            int itemsToSkip = (page - 1) * pageSize;
 
-            if (!_isInitialized) Initialize();
+            EnsureInitialized();
 
-            var query = _data.Values.Where(filterFunc);
+            List<TData> snapshot;
+            lock (_lock) snapshot = _data.Values.ToList();
+
+            var filtered = snapshot.Where(filterFunc).ToList();
+            IEnumerable<TData> query = filtered;
             if (orderFunc != null)
             {
                 query = orderDirection == OrderDirection.Ascending ? query.OrderBy(orderFunc) : query.OrderByDescending(orderFunc);
             }
 
             var list = query.Skip(itemsToSkip).Take(pageSize).ToList();
-            var totalCount = _data.Values.Count(filterFunc);
-            HLListPage<TData> dataToReturn = new HLListPage<TData>(list, totalCount, page, pageSize);
 
-            return dataToReturn;
+            return new HLListPage<TData>(list, filtered.Count, page, pageSize);
         }
 
-        private void Initialize()
+        private void EnsureInitialized()
         {
             if (_isInitialized) return;
 
-            lock (_initializeLock)
+            lock (_lock)
             {
                 if (_isInitialized) return;
 
                 if (_initializerFunction != null)
                 {
-                    _data = _initializerFunction();
+                    _data = _initializerFunction() ?? new Dictionary<TKey, TData>();
                     if (_autoMaintainList)
                     {
                         BuildListFromDict();
@@ -115,31 +132,32 @@ namespace Gmtl.HandyLib.Cache
             _inCacheList = _data.Values.ToList();
         }
 
-        public TData this[TKey key] => _data[key];
+        public TData this[TKey key] => Get(key);
 
         public TData Get(TKey key)
         {
-            return _data[key];
+            EnsureInitialized();
+            lock (_lock) return _data[key];
         }
 
         public TData GetOrDefault(TKey key)
         {
-            if (_data.ContainsKey(key)) return _data[key];
-
-            return default(TData);
+            EnsureInitialized();
+            lock (_lock) return _data.TryGetValue(key, out var value) ? value : default(TData);
         }
 
         public bool HasKey(TKey key)
         {
-            return _data.ContainsKey(key);
+            EnsureInitialized();
+            lock (_lock) return _data.ContainsKey(key);
         }
 
         public void Delete(TKey key)
         {
-            lock (_deleteLock)
+            EnsureInitialized();
+            lock (_lock)
             {
-                if (_data.ContainsKey(key))
-                    _data.Remove(key);
+                _data.Remove(key);
                 if (_autoMaintainList)
                     BuildListFromDict();
             }
@@ -147,7 +165,8 @@ namespace Gmtl.HandyLib.Cache
 
         public void DeleteAll()
         {
-            lock (_deleteLock)
+            EnsureInitialized();
+            lock (_lock)
             {
                 _data.Clear();
                 if (_autoMaintainList)
@@ -157,12 +176,10 @@ namespace Gmtl.HandyLib.Cache
 
         public void InsertOrUpdate(TKey key, TData newItemData)
         {
-            lock (_insertLock)
+            EnsureInitialized();
+            lock (_lock)
             {
-                if (_data.ContainsKey(key))
-                    _data[key] = newItemData;
-                else
-                    _data.Add(key, newItemData);
+                _data[key] = newItemData;
 
                 if (_autoMaintainList)
                     BuildListFromDict();

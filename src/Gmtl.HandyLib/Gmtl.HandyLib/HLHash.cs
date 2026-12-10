@@ -28,14 +28,34 @@ namespace Gmtl.HandyLib
 
         public static bool ValidateHash(string inpuHash, string input)
         {
+            if (string.IsNullOrEmpty(inpuHash) || input == null)
+            {
+                return false;
+            }
+
             string[] parts = inpuHash.Split(':');
             if (parts.Length != 2)
             {
                 return false;
             }
 
-            byte[] salt = Convert.FromBase64String(parts[0]);
-            byte[] hashToCheck = Convert.FromBase64String(parts[1]);
+            byte[] salt;
+            byte[] hashToCheck;
+            try
+            {
+                salt = Convert.FromBase64String(parts[0]);
+                hashToCheck = Convert.FromBase64String(parts[1]);
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+
+            // Rfc2898DeriveBytes rejects salts shorter than 8 bytes; such a hash cannot be ours.
+            if (salt.Length < 8 || hashToCheck.Length != _keySize)
+            {
+                return false;
+            }
 
             using (Rfc2898DeriveBytes pbkdf2 = new Rfc2898DeriveBytes(input, salt, _iterations))
             {
@@ -76,14 +96,13 @@ namespace Gmtl.HandyLib
                 return false;
             }
 
+            // Constant-time comparison: always inspect every byte so timing does not leak the mismatch position.
+            int diff = 0;
             for (int i = 0; i < array1.Length; i++)
             {
-                if (array1[i] != array2[i])
-                {
-                    return false;
-                }
+                diff |= array1[i] ^ array2[i];
             }
-            return true;
+            return diff == 0;
         }
     }
 }

@@ -41,7 +41,8 @@ namespace Gmtl.HandyLib.Randomizer
 
             StringBuilder builder = new StringBuilder();
 
-            for (int i = 0; i < random.Next(min, max + 1); i++)
+            int length = random.Next(min, max + 1);
+            for (int i = 0; i < length; i++)
             {
                 builder.Append(lowerCaseLetters[random.Next(lettersCount)]);
             }

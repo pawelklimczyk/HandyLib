@@ -47,7 +47,12 @@ namespace Gmtl.HandyLib.Randomizer
         {
             if (min >= max) throw new ArgumentException("min must be lesser then max");
 
-            return Math.Round(random.NextDouble(), precision) * (max - min) + min;
+            double value = Math.Round(random.NextDouble() * (max - min) + min, precision);
+
+            // Rounding can push the value just outside [min, max]; clamp it back.
+            if (value < min) return min;
+            if (value > max) return max;
+            return value;
         }
 
         private int NextInt(int min, int max)

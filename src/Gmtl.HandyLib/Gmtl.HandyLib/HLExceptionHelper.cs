@@ -5,6 +5,7 @@
 // -------------------------------------------------------------------------------------------------------------------
 
 using System;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace Gmtl.HandyLib
@@ -28,7 +29,7 @@ namespace Gmtl.HandyLib
         {
             //TODO handle exception.Data
 
-            var rootElement = new XElement(exception.GetType().ToString());
+            var rootElement = new XElement(XmlConvert.EncodeLocalName(exception.GetType().ToString()));
             rootElement.Add(new XElement("Message", exception.Message));
             
             if (includeStackTrace && !String.IsNullOrWhiteSpace(exception.StackTrace))
@@ -43,7 +44,14 @@ namespace Gmtl.HandyLib
                 rootElement.Add(stackTraceXElement);
             }
             
-            if (exception.InnerException != null)
+            if (exception is AggregateException aggregateException)
+            {
+                foreach (var innerException in aggregateException.InnerExceptions)
+                {
+                    rootElement.Add(AddException(innerException, includeStackTrace));
+                }
+            }
+            else if (exception.InnerException != null)
             {
                 rootElement.Add(AddException(exception.InnerException, includeStackTrace));
             }

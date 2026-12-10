@@ -12,23 +12,23 @@ namespace Gmtl.HandyLib
         /// <summary>
         /// Sleep for tasks with cancellation token support
         /// </summary>
-        /// <param name="minutes">sleep in minutes</param>
+        /// <param name="seconds">sleep duration in seconds</param>
         /// <param name="tokens">external tokens</param>
         /// <returns></returns>
-        public static async Task PrimitiveSleep(int minutes, params CancellationToken[] tokens)
+        public static async Task PrimitiveSleep(int seconds, params CancellationToken[] tokens)
         {
             try
             {
                 if (tokens == null || tokens.Length == 0)
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(minutes));
+                    await Task.Delay(TimeSpan.FromSeconds(seconds));
                 }
                 else
                 {
                     using (CancellationTokenSource linkedCts =
                         CancellationTokenSource.CreateLinkedTokenSource(tokens))
                     {
-                        await Task.Delay(TimeSpan.FromSeconds(minutes), linkedCts.Token);
+                        await Task.Delay(TimeSpan.FromSeconds(seconds), linkedCts.Token);
                     }
                 }
             }

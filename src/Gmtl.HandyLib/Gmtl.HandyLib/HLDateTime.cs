@@ -16,18 +16,18 @@ namespace Gmtl.HandyLib
         private static DateTime unixStart = new DateTime(1970, 1, 1, 0, 0, 0, 0);
 
         /// <summary>
-        /// Return local Linux timestamp 
+        /// Return the current Unix timestamp (seconds since 1970-01-01 UTC)
         /// </summary>
         /// <remarks>
         /// <code>
-        /// int unixTimestamp = HLDateTime.NowUnixTimestamp;
+        /// long unixTimestamp = HLDateTime.NowUnixTimestamp;
         /// </code>
         /// </remarks>
         public static long NowUnixTimestamp
         {
             get
             {
-                return ToUnixTimestamp(DateTime.Now);
+                return ToUnixTimestamp(DateTime.UtcNow);
             }
         }
 

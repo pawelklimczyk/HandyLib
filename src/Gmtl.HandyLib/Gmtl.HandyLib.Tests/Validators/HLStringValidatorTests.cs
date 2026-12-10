@@ -24,6 +24,8 @@ namespace Gmtl.HandyLib.Tests.Validators
         [TestCase("[Link](https://www.example.com)", ExpectedResult = true)]
         [TestCase("This text contains a link: https://www.example.com in the middle.", ExpectedResult = true)]
         [TestCase("This text contains a link with subfolder: https://www.example.com/path/test.php in the middle.", ExpectedResult = true)]
+        [TestCase("http://192.168.10.10", ExpectedResult = true)]
+        [TestCase("server at 10.20.30.40 is up", ExpectedResult = true)]
         public bool ShouldContainWebsiteAddress(string input)
         {
             return input.ContainsWebsiteUrl();

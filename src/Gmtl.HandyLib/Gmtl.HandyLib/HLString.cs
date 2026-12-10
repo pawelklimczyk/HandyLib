@@ -173,6 +173,16 @@ namespace Gmtl.HandyLib
             allowedTags = allowedTags ?? new List<string>();
             allowedAttributes = allowedAttributes ?? new List<string>();
 
+            // script/style bodies are code, not text: when the tag itself is stripped, drop its content too.
+            foreach (string rawTextTag in _rawTextTags)
+            {
+                if (allowedTags.Count > 0 && !allowedTags.Contains(rawTextTag))
+                {
+                    input = Regex.Replace(input, "<" + rawTextTag + @"\b[^>]*>.*?(</" + rawTextTag + @"\s*>|$)", string.Empty,
+                        RegexOptions.IgnoreCase | RegexOptions.Singleline);
+                }
+            }
+
             return Regex.Replace(input, "<(/?)([a-zA-Z0-9]+)(.*?)>", match =>
             {
                 string slash = match.Groups[1].Value;
@@ -185,11 +195,44 @@ namespace Gmtl.HandyLib
                 if (allowedAttributes.Count == 0)
                     attributes = string.Empty;
                 else
-                    attributes = Regex.Replace(attributes, "(\\s+[a-zA-Z0-9-]+)(=\".*?\")", attrMatch =>
-                        allowedAttributes.Contains(attrMatch.Groups[1].Value.Trim()) ? attrMatch.Value : "");
+                    attributes = Regex.Replace(attributes, "(\\s+[a-zA-Z0-9-]+)(=\"(.*?)\")", attrMatch =>
+                    {
+                        string attributeName = attrMatch.Groups[1].Value.Trim();
+
+                        if (!allowedAttributes.Contains(attributeName))
+                            return string.Empty;
+
+                        // Event handlers (onclick, onerror, ...) are script and are never kept.
+                        if (attributeName.StartsWith("on", StringComparison.OrdinalIgnoreCase))
+                            return string.Empty;
+
+                        if (IsScriptableAttributeValue(attrMatch.Groups[3].Value))
+                            return string.Empty;
+
+                        return attrMatch.Value;
+                    });
 
                 return $"<{slash}{tag}{attributes}>";
             }, RegexOptions.IgnoreCase);
+        }
+
+        private static readonly string[] _rawTextTags = { "script", "style" };
+
+        private static readonly string[] _scriptableUrlSchemes = { "javascript:", "vbscript:", "data:" };
+
+        private static bool IsScriptableAttributeValue(string value)
+        {
+            // Browsers ignore entities, whitespace and control characters inside a scheme ("java&#x09;script:").
+            string decoded = System.Net.WebUtility.HtmlDecode(value ?? string.Empty);
+            var compact = new StringBuilder(decoded.Length);
+            foreach (char c in decoded)
+            {
+                if (c > ' ')
+                    compact.Append(char.ToLowerInvariant(c));
+            }
+
+            string normalized = compact.ToString();
+            return _scriptableUrlSchemes.Any(scheme => normalized.StartsWith(scheme, StringComparison.Ordinal));
         }
 
         /// <summary>
@@ -197,21 +240,16 @@ namespace Gmtl.HandyLib
         /// </summary>
         public static string RemoveAccents(this string input)
         {
-            if (string.IsNullOrWhiteSpace(input))
+            if (string.IsNullOrEmpty(input))
                 return string.Empty;
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new StringBuilder(input.Length);
 
             foreach (char c in input)
             {
-                int len = sb.Length;
-
-                sb.Append(FindReplacement(c));
-
-                if (len == sb.Length)
-                {
-                    sb.Append(c);
-                }
+                // null = no mapping (keep char); "" = mapping that deliberately removes the char (e.g. ъ, ь)
+                string replacement = FindReplacement(c);
+                sb.Append(replacement ?? c.ToString());
             }
 
             return sb.ToString();
@@ -223,6 +261,9 @@ namespace Gmtl.HandyLib
         /// </summary>
         public static string RemoveUnicode(this string input)
         {
+            if (string.IsNullOrEmpty(input))
+                return string.Empty;
+
             return _unicodeRegex.Replace(input, string.Empty);
         }
 
@@ -242,6 +283,11 @@ namespace Gmtl.HandyLib
         /// </summary>
         public static string ReplaceMulti(this string input, string patternToReplace = " ")
         {
+            if (input == null)
+            {
+                return string.Empty;
+            }
+
             if (string.IsNullOrEmpty(patternToReplace))
             {
                 return input;
@@ -254,15 +300,17 @@ namespace Gmtl.HandyLib
                 return string.Empty;
             }
 
+            Regex regex;
             lock (_replaceMultipleRegexCacheLock)
             {
-                if (!_replaceMultipleRegexCache.ContainsKey(patternToReplace))
+                if (!_replaceMultipleRegexCache.TryGetValue(patternToReplace, out regex))
                 {
-                    _replaceMultipleRegexCache.Add(patternToReplace, CreateNewReplacedMultipleRegex(patternToReplace));
+                    regex = CreateNewReplacedMultipleRegex(patternToReplace);
+                    _replaceMultipleRegexCache.Add(patternToReplace, regex);
                 }
             }
 
-            input = _replaceMultipleRegexCache[patternToReplace].Replace(input, patternToReplace);
+            input = regex.Replace(input, patternToReplace);
 
             return input;
         }
@@ -404,7 +452,7 @@ namespace Gmtl.HandyLib
                 return entry.Value;
             }
 
-            return String.Empty;
+            return null;
         }
 
         private static Dictionary<string, string> _foreignCharacters = new Dictionary<string, string>
