@@ -715,7 +715,7 @@
         </member>
         <member name="M:Gmtl.HandyLib.Operations.OperationResultExtensions.ToOtherOperationResult``2(``0)">
             <summary>
-            Converts one OperationResult to another OperationResult type
+            Converts one OperationResult to another OperationResult type, copying Status, Message and Errors
             </summary>
         </member>
         <member name="M:Gmtl.HandyLib.Operations.OperationResultExtensions.GetFirstError``1(Gmtl.HandyLib.Operations.OperationResult{``0}[])">

@@ -41,6 +41,35 @@ namespace Gmtl.HandyLib.Tests.Operations
         }
 
         [Test]
+        public void ToOtherOperationResult_copiesErrors()
+        {
+            var source = new SourceResult();
+            source.AddError(OperationResult.GeneralError, "failed");
+            source.AddError("field", "required");
+
+            var target = source.ToOtherOperationResult<SourceResult, TargetResult>();
+
+            Assert.AreEqual(2, target.Errors.Count);
+            Assert.AreEqual("failed", target.Errors[OperationResult.GeneralError]);
+            Assert.AreEqual("required", target.Errors["field"]);
+            Assert.AreEqual(OperationStatus.Error, target.Status);
+        }
+
+        [Test]
+        public void ToOtherOperationResult_keepsSourceStatusEvenWhenErrorsPresent()
+        {
+            // Status is a public setter, so a result can carry errors yet be marked Success; the copy keeps it.
+            var source = new SourceResult();
+            source.AddError("warning", "minor");
+            source.Status = OperationStatus.Success;
+
+            var target = source.ToOtherOperationResult<SourceResult, TargetResult>();
+
+            Assert.IsTrue(target.IsSuccess);
+            Assert.AreEqual("minor", target.Errors["warning"]);
+        }
+
+        [Test]
         public void ToOtherOperationResult_ofSuccess_isSuccess()
         {
             var source = new SourceResult { Status = OperationStatus.Success, Message = "done" };

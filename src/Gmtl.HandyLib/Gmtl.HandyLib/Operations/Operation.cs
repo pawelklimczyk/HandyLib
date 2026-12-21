@@ -52,6 +52,12 @@ namespace Gmtl.HandyLib.Operations
                 _result = OperationResult<TResult>.Error(value: default(TResult), ErrorMsg);
             }
 
+            // A Func<OperationResult<TResult>> may return null; treat that as a failure instead of throwing.
+            if (_result == null)
+            {
+                _result = OperationResult<TResult>.Error(value: default(TResult), ErrorMsg);
+            }
+
             switch (_result.Status)
             {
                 case OperationStatus.Success:

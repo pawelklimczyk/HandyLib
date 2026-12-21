@@ -46,26 +46,53 @@ namespace Gmtl.HandyLib.Tests.Operations
         }
 
         [Test]
-        public void ExecuteAll_whenExecuteThrows_addsErrorResultAndStopsOnExitOnError()
+        public void Execute_whenFuncReturnsNull_returnsErrorWithErrorMsg()
         {
-            // A Func<OperationResult<T>> returning null makes Execute() itself throw (it reads null.Status),
-            // which is the only way into ExecuteAll's catch block.
-            var throwing = Operation<int>.Create(() => (OperationResult<int>)null);
+            var operation = Operation<int>.Create(() => (OperationResult<int>)null, errorMsg: "no result");
+
+            var result = operation.Execute();
+
+            Assert.IsNotNull(result);
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("no result", result.Message);
+            Assert.AreEqual("no result", result.Errors[OperationResult.GeneralError]);
+        }
+
+        [Test]
+        public void Execute_whenFuncReturnsNull_runsErrorAndAlwaysCallbacks()
+        {
+            bool successCalled = false, errorCalled = false, alwaysCalled = false;
+
+            Operation<int>.Create(() => (OperationResult<int>)null)
+                .IfSuccess(() => successCalled = true)
+                .IfError(() => errorCalled = true)
+                .Always(() => alwaysCalled = true)
+                .Execute();
+
+            Assert.IsFalse(successCalled);
+            Assert.IsTrue(errorCalled);
+            Assert.IsTrue(alwaysCalled);
+        }
+
+        [Test]
+        public void ExecuteAll_whenFuncReturnsNull_addsErrorResultAndStopsOnExitOnError()
+        {
+            var nullResult = Operation<int>.Create(() => (OperationResult<int>)null);
             var notRun = Operation<int>.Create(() => 1);
 
-            var results = Operation<int>.ExecuteAll(true, throwing, notRun);
+            var results = Operation<int>.ExecuteAll(true, nullResult, notRun);
 
             Assert.AreEqual(1, results.Length);
             Assert.IsFalse(results[0].IsSuccess);
         }
 
         [Test]
-        public void ExecuteAll_whenExecuteThrows_continuesWithoutExitOnError()
+        public void ExecuteAll_whenFuncReturnsNull_continuesWithoutExitOnError()
         {
-            var throwing = Operation<int>.Create(() => (OperationResult<int>)null);
+            var nullResult = Operation<int>.Create(() => (OperationResult<int>)null);
             var next = Operation<int>.Create(() => 1);
 
-            var results = Operation<int>.ExecuteAll(false, throwing, next);
+            var results = Operation<int>.ExecuteAll(false, nullResult, next);
 
             Assert.AreEqual(2, results.Length);
             Assert.IsFalse(results[0].IsSuccess);

@@ -16,13 +16,19 @@ namespace Gmtl.HandyLib.Operations
         }
 
         /// <summary>
-        /// Converts one OperationResult to another OperationResult type
+        /// Converts one OperationResult to another OperationResult type, copying Status, Message and Errors
         /// </summary>
         public static T2 ToOtherOperationResult<T1, T2>(this T1 t1)
             where T1 : OperationResult
             where T2 : OperationResult, new()
         {
-            return new T2 { Message = t1.Message, Status = t1.Status };
+            var result = new T2 { Message = t1.Message };
+            result.AddErrors(t1.Errors.ToDictionary(e => e.Key, e => e.Value));
+
+            // AddErrors flips Status to Error; set it afterwards so the source status is kept as-is.
+            result.Status = t1.Status;
+
+            return result;
         }
 
         /// <summary>
