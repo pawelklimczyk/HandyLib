@@ -1,33 +1,32 @@
 ﻿using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 using System;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationResultErrorsTests
     {
-        [Test]
+        [Fact]
         public void ErrorsAsString_NoErrors_ReturnsEmptyString()
         {
             var result = OperationResult.Success();
 
             var errors = result.ErrorsAsString();
 
-            Assert.That(errors, Is.Empty);
+            Assert.Empty(errors);
         }
 
-        [Test]
+        [Fact]
         public void ErrorsAsString_OneError_ReturnsFormattedError()
         {
             var result = OperationResult.Error("Test error message");
 
             var errors = result.ErrorsAsString();
 
-            Assert.That(errors, Is.EqualTo($"{OperationResult.GeneralError}: Test error message"));
+            Assert.Equal($"{OperationResult.GeneralError}: Test error message", errors);
         }
 
-        [Test]
+        [Fact]
         public void ErrorsAsString_MultipleErrors_ReturnsAllErrorsFormatted()
         {
             var result = new OperationResult();
@@ -40,7 +39,7 @@ namespace Gmtl.HandyLib.Tests.Operations
                 "Error1: First error message" + Environment.NewLine +
                 "Error2: Second error message";
 
-            Assert.That(errors, Is.EqualTo(expectedErrors));
+            Assert.Equal(expectedErrors, errors);
         }
     }
 }

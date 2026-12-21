@@ -1,104 +1,102 @@
 using System;
 using System.Globalization;
 using Gmtl.HandyLib.Extensions;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
-    public class HLFormattingExtensionsTests
+    public class HLFormattingExtensionsTests : IDisposable
     {
-        [TearDown]
-        public void TearDown()
+        public void Dispose()
         {
             HLFormattingExtensions.SetCulture(CultureInfo.CreateSpecificCulture("pl-PL"));
         }
 
-        [Test]
+        [Fact]
         public void ToDateString_WithDateTime_ShouldFormatAsIsoDate()
         {
             var date = new DateTime(2023, 7, 4);
 
-            Assert.AreEqual("2023-07-04", date.ToDateString());
+            Assert.Equal("2023-07-04", date.ToDateString());
         }
 
-        [Test]
+        [Fact]
         public void ToDateTimeString_WithDateTime_ShouldFormatWithHoursAndMinutes()
         {
             var date = new DateTime(2023, 7, 4, 13, 45, 0);
 
-            Assert.AreEqual("2023-07-04 13:45", date.ToDateTimeString());
+            Assert.Equal("2023-07-04 13:45", date.ToDateTimeString());
         }
 
-        [Test]
+        [Fact]
         public void ToDateString_WithNullNullableDateTime_ShouldReturnDash()
         {
             DateTime? date = null;
 
-            Assert.AreEqual("-", date.ToDateString());
+            Assert.Equal("-", date.ToDateString());
         }
 
-        [Test]
+        [Fact]
         public void ToDateString_WithValueNullableDateTime_ShouldFormatAsIsoDate()
         {
             DateTime? date = new DateTime(2023, 7, 4);
 
-            Assert.AreEqual("2023-07-04", date.ToDateString());
+            Assert.Equal("2023-07-04", date.ToDateString());
         }
 
-        [Test]
+        [Fact]
         public void ToDateTimeString_WithNullNullableDateTime_ShouldReturnDash()
         {
             DateTime? date = null;
 
-            Assert.AreEqual("-", date.ToDateTimeString());
+            Assert.Equal("-", date.ToDateTimeString());
         }
 
-        [Test]
+        [Fact]
         public void ToDateTimeString_WithValueNullableDateTime_ShouldFormatWithHoursAndMinutes()
         {
             DateTime? date = new DateTime(2023, 7, 4, 13, 45, 0);
 
-            Assert.AreEqual("2023-07-04 13:45", date.ToDateTimeString());
+            Assert.Equal("2023-07-04 13:45", date.ToDateTimeString());
         }
 
-        [Test]
+        [Fact]
         public void ToCurrency_ShouldFormatUsingCurrentCultureSymbol()
         {
             decimal value = 1234.5m;
 
             string result = value.ToCurrency();
 
-            StringAssert.Contains("1", result);
-            StringAssert.Contains(value.CurrencySymbol(), result);
+            Assert.Contains("1", result);
+            Assert.Contains(value.CurrencySymbol(), result);
         }
 
-        [Test]
+        [Fact]
         public void ToCurrencyValue_ShouldFormatWithTwoDecimalPlacesAndNoCurrencySymbol()
         {
             decimal value = 1234.5m;
 
             string result = value.ToCurrencyValue();
 
-            StringAssert.DoesNotContain(value.CurrencySymbol(), result);
+            Assert.DoesNotContain(value.CurrencySymbol(), result);
         }
 
-        [Test]
+        [Fact]
         public void CurrencySymbol_ShouldReturnCurrentCultureCurrencySymbol()
         {
             HLFormattingExtensions.SetCulture(CultureInfo.CreateSpecificCulture("en-US"));
 
-            Assert.AreEqual("$", 1m.CurrencySymbol());
+            Assert.Equal("$", 1m.CurrencySymbol());
         }
 
-        [Test]
+        [Fact]
         public void SetCulture_ShouldChangeFormattingOfSubsequentCalls()
         {
             var date = new DateTime(2023, 7, 4);
 
             HLFormattingExtensions.SetCulture(CultureInfo.CreateSpecificCulture("en-US"));
 
-            Assert.AreEqual("2023-07-04", date.ToDateString());
+            Assert.Equal("2023-07-04", date.ToDateString());
         }
     }
 }

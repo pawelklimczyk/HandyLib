@@ -1,72 +1,71 @@
 ﻿using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationResultToGenericOperationResultTests
     {
-        [Test]
+        [Fact]
         public void SuccessOperationResultShouldBeImplicitlyCastToTrue()
         {
             OperationResult<string> result = (OperationResult<string>)OperationResult.Success("test", "ok");
 
-            Assert.That(result == true, Is.EqualTo(true));
-            Assert.That(result.Value, Is.EqualTo("test"));
-            Assert.That(result.Message, Is.EqualTo("ok"));
+            Assert.True(result == true);
+            Assert.Equal("test", result.Value);
+            Assert.Equal("ok", result.Message);
         }
 
-        [Test]
+        [Fact]
         public void ErrorOperationResultShouldBeImplicitlyCastToFalse()
         {
             OperationResult<string> result = (OperationResult<string>)OperationResult.Error("test", "error");
 
-            Assert.That(result == false, Is.EqualTo(true));
-            Assert.That(result.Value, Is.EqualTo("test"));
+            Assert.True(result == false);
+            Assert.Equal("test", result.Value);
         }
 
-        [Test]
+        [Fact]
         public void SuccessFromOperationResultShouldBeConvertedToGenericOperationResult()
         {
             OperationResult baseResult = OperationResult.Success("test message");
             OperationResult<string> result = OperationResult<string>.FromOperationResult("test value", baseResult);
 
-            Assert.That(result == true, Is.EqualTo(true));
-            Assert.That(result.Value, Is.EqualTo("test value"));
-            Assert.That(result.Message, Is.EqualTo("test message"));
+            Assert.True(result == true);
+            Assert.Equal("test value", result.Value);
+            Assert.Equal("test message", result.Message);
         }
 
-        [Test]
+        [Fact]
         public void ErrorFromOperationResultShouldBeConvertedToGenericOperationResult()
         {
             OperationResult baseResult = OperationResult.Error("test error message");
             OperationResult<string> result = OperationResult<string>.FromOperationResult("test value", baseResult);
 
-            Assert.That(result == false, Is.EqualTo(true));
-            Assert.That(result.Value, Is.EqualTo("test value"));
-            Assert.That(result.Message, Is.EqualTo("test error message"));
+            Assert.True(result == false);
+            Assert.Equal("test value", result.Value);
+            Assert.Equal("test error message", result.Message);
         }
 
-        [Test]
+        [Fact]
         public void ErrorFromOperationResultWithoutValueShouldBeConvertedToGenericOperationResult()
         {
             OperationResult baseResult = OperationResult.Error("test error message");
             OperationResult<object> result = OperationResult<object>.FromOperationResult(new object(), baseResult);
 
-            Assert.That(result == false, Is.EqualTo(true));
-            Assert.That(result.Value, Is.Not.Null);
-            Assert.That(result.Message, Is.EqualTo("test error message"));
+            Assert.True(result == false);
+            Assert.NotNull(result.Value);
+            Assert.Equal("test error message", result.Message);
         }
 
-        [Test]
+        [Fact]
         public void SuccessFromOperationResultWithoutValueShouldBeConvertedToGenericOperationResult()
         {
             OperationResult baseResult = OperationResult.Success("test success message");
             OperationResult<object> result = OperationResult<object>.FromOperationResult(new object(), baseResult);
 
-            Assert.That(result == true, Is.EqualTo(true));
-            Assert.That(result.Value, Is.Not.Null);
-            Assert.That(result.Message, Is.EqualTo("test success message"));
+            Assert.True(result == true);
+            Assert.NotNull(result.Value);
+            Assert.Equal("test success message", result.Message);
         }
     }
 }

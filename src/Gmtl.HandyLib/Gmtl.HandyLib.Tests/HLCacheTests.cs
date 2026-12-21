@@ -3,39 +3,36 @@ using System.Collections.Generic;
 using System.Linq;
 using Gmtl.HandyLib.Cache;
 using Gmtl.HandyLib.Models;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
-    public class HLCacheTests
+    public class HLCacheTests : IDisposable
     {
         private Cache<int, Item> _cache;
 
-        [SetUp]
-        public void Setup()
+        public HLCacheTests()
         {
             _cache = new Cache<int, Item>(true);
         }
 
-        [TearDown]
-        public void TearDown()
+        public void Dispose()
         {
             _cache.DeleteAll();
         }
 
         #region Constructor Tests
 
-        [Test]
+        [Fact]
         public void Constructor_DefaultConstructor_CreatesEmptyCache()
         {
             _cache.DeleteAll(); // Clear any static state
             var cache = new Cache<int, Item>();
             Assert.True(cache.Empty);
-            Assert.AreEqual(0, cache.Count);
+            Assert.Equal(0, cache.Count);
         }
 
-        [Test]
+        [Fact]
         public void Constructor_WithAutoMaintainListOnly_CreatesEmptyCache()
         {
             _cache.DeleteAll(); // Clear any static state
@@ -47,17 +44,17 @@ namespace Gmtl.HandyLib.Tests
 
         #region Insertion and Updates
 
-        [Test]
+        [Fact]
         public void InsertOrUpdate_NewItem_AddsToCache()
         {
             var item = new Item { Id = 1, Name = "Test 1" };
             _cache.InsertOrUpdate(item.Id, item);
 
             var retrieved = _cache.Get(item.Id);
-            Assert.AreEqual(item, retrieved);
+            Assert.Equal(item, retrieved);
         }
 
-        [Test]
+        [Fact]
         public void InsertOrUpdate_ExistingKey_UpdatesValue()
         {
             var item1 = new Item { Id = 1, Name = "Test 1" };
@@ -67,10 +64,10 @@ namespace Gmtl.HandyLib.Tests
             _cache.InsertOrUpdate(item2.Id, item2);
 
             var retrieved = _cache.Get(item2.Id);
-            Assert.AreEqual("Test 2 Updated", retrieved.Name);
+            Assert.Equal("Test 2 Updated", retrieved.Name);
         }
 
-        [Test]
+        [Fact]
         public void InsertOrUpdate_MultipleItems_AllPresent()
         {
             var i1 = new Item { Id = 1, Name = "Test 1" };
@@ -85,10 +82,10 @@ namespace Gmtl.HandyLib.Tests
             Assert.Contains(i1, list);
             Assert.Contains(i2, list);
             Assert.Contains(i3, list);
-            Assert.AreEqual(3, list.Count);
+            Assert.Equal(3, list.Count);
         }
 
-        [Test]
+        [Fact]
         public void PopulateList_WithAutoMaintainList_UpdatesListOnInsert()
         {
             var i1 = new Item { Id = 1, Name = "Test 1" };
@@ -103,64 +100,64 @@ namespace Gmtl.HandyLib.Tests
             Assert.Contains(i1, list);
             Assert.Contains(i2, list);
             Assert.Contains(i3, list);
-            Assert.AreEqual(3, list.Count);
+            Assert.Equal(3, list.Count);
         }
 
         #endregion
 
         #region Retrieval Tests
 
-        [Test]
+        [Fact]
         public void Get_ExistingKey_ReturnsValue()
         {
             var item = new Item { Id = 1, Name = "Test Item" };
             _cache.InsertOrUpdate(item.Id, item);
 
             var retrieved = _cache.Get(item.Id);
-            Assert.AreEqual(item, retrieved);
-            Assert.AreEqual("Test Item", retrieved.Name);
+            Assert.Equal(item, retrieved);
+            Assert.Equal("Test Item", retrieved.Name);
         }
 
-        [Test]
+        [Fact]
         public void Get_NonExistentKey_ThrowsKeyNotFoundException()
         {
             Assert.Throws<KeyNotFoundException>(() => _cache.Get(999));
         }
 
-        [Test]
+        [Fact]
         public void GetOrDefault_ExistingKey_ReturnsValue()
         {
             var item = new Item { Id = 1, Name = "Test Item" };
             _cache.InsertOrUpdate(item.Id, item);
 
             var retrieved = _cache.GetOrDefault(item.Id);
-            Assert.AreEqual(item, retrieved);
+            Assert.Equal(item, retrieved);
         }
 
-        [Test]
+        [Fact]
         public void GetOrDefault_NonExistentKey_ReturnsNull()
         {
             var retrieved = _cache.GetOrDefault(999);
-            Assert.IsNull(retrieved);
+            Assert.Null(retrieved);
         }
 
-        [Test]
+        [Fact]
         public void Indexer_ExistingKey_ReturnsValue()
         {
             var item = new Item { Id = 1, Name = "Test Item" };
             _cache.InsertOrUpdate(item.Id, item);
 
             var retrieved = _cache[item.Id];
-            Assert.AreEqual(item, retrieved);
+            Assert.Equal(item, retrieved);
         }
 
-        [Test]
+        [Fact]
         public void Indexer_NonExistentKey_ThrowsKeyNotFoundException()
         {
             Assert.Throws<KeyNotFoundException>(() => { var x = _cache[999]; });
         }
 
-        [Test]
+        [Fact]
         public void GetAll_ReturnsDeepCopy()
         {
             var i1 = new Item { Id = 1, Name = "Item 1" };
@@ -170,12 +167,12 @@ namespace Gmtl.HandyLib.Tests
             _cache.InsertOrUpdate(i2.Id, i2);
 
             var all = _cache.GetAll();
-            Assert.AreEqual(2, all.Count);
-            Assert.IsTrue(all.ContainsKey(1));
-            Assert.IsTrue(all.ContainsKey(2));
+            Assert.Equal(2, all.Count);
+            Assert.True(all.ContainsKey(1));
+            Assert.True(all.ContainsKey(2));
         }
 
-        [Test]
+        [Fact]
         public void GetList_WithoutAutoMaintain_ReturnsValuesAsList()
         {
             var cache = new Cache<int, Item>();
@@ -186,7 +183,7 @@ namespace Gmtl.HandyLib.Tests
             cache.InsertOrUpdate(i2.Id, i2);
 
             var list = cache.GetList();
-            Assert.AreEqual(2, list.Count);
+            Assert.Equal(2, list.Count);
             Assert.Contains(i1, list);
             Assert.Contains(i2, list);
         }
@@ -195,25 +192,25 @@ namespace Gmtl.HandyLib.Tests
 
         #region Deletion Tests
 
-        [Test]
+        [Fact]
         public void Delete_ExistingKey_RemovesItem()
         {
             var item = new Item { Id = 1, Name = "Test Item" };
             _cache.InsertOrUpdate(item.Id, item);
-            Assert.AreEqual(1, _cache.Count);
+            Assert.Equal(1, _cache.Count);
 
             _cache.Delete(item.Id);
-            Assert.AreEqual(0, _cache.Count);
+            Assert.Equal(0, _cache.Count);
             Assert.False(_cache.HasKey(item.Id));
         }
 
-        [Test]
+        [Fact]
         public void Delete_NonExistentKey_DoesNotThrowError()
         {
-            Assert.DoesNotThrow(() => _cache.Delete(999));
+            Assert.Null(Record.Exception(() => _cache.Delete(999)));
         }
 
-        [Test]
+        [Fact]
         public void Delete_UpdatesListWhenAutoMaintain()
         {
             var i1 = new Item { Id = 1, Name = "Item 1" };
@@ -227,13 +224,13 @@ namespace Gmtl.HandyLib.Tests
             _cache.Delete(i2.Id);
 
             var list = _cache.GetList();
-            Assert.AreEqual(2, list.Count);
+            Assert.Equal(2, list.Count);
             Assert.Contains(i1, list);
             Assert.Contains(i3, list);
-            Assert.False(list.Contains(i2));
+            Assert.DoesNotContain(i2, list);
         }
 
-        [Test]
+        [Fact]
         public void DeleteAll_RemovesAllItems()
         {
             var i1 = new Item { Id = 1, Name = "Item 1" };
@@ -244,14 +241,14 @@ namespace Gmtl.HandyLib.Tests
             _cache.InsertOrUpdate(i2.Id, i2);
             _cache.InsertOrUpdate(i3.Id, i3);
 
-            Assert.AreEqual(3, _cache.Count);
+            Assert.Equal(3, _cache.Count);
             _cache.DeleteAll();
 
-            Assert.AreEqual(0, _cache.Count);
+            Assert.Equal(0, _cache.Count);
             Assert.True(_cache.Empty);
         }
 
-        [Test]
+        [Fact]
         public void DeleteAll_ClearsListWhenAutoMaintain()
         {
             var i1 = new Item { Id = 1, Name = "Item 1" };
@@ -263,14 +260,14 @@ namespace Gmtl.HandyLib.Tests
             _cache.DeleteAll();
 
             var list = _cache.GetList();
-            Assert.AreEqual(0, list.Count);
+            Assert.Empty(list);
         }
 
         #endregion
 
         #region Key Existence Tests
 
-        [Test]
+        [Fact]
         public void HasKey_ExistingKey_ReturnsTrue()
         {
             var item = new Item { Id = 1, Name = "Test Item" };
@@ -279,7 +276,7 @@ namespace Gmtl.HandyLib.Tests
             Assert.True(_cache.HasKey(item.Id));
         }
 
-        [Test]
+        [Fact]
         public void HasKey_NonExistentKey_ReturnsFalse()
         {
             Assert.False(_cache.HasKey(999));
@@ -289,13 +286,13 @@ namespace Gmtl.HandyLib.Tests
 
         #region Property Tests
 
-        [Test]
+        [Fact]
         public void Empty_WithNoItems_ReturnsTrue()
         {
             Assert.True(_cache.Empty);
         }
 
-        [Test]
+        [Fact]
         public void Empty_WithItems_ReturnsFalse()
         {
             var item = new Item { Id = 1, Name = "Test Item" };
@@ -304,7 +301,7 @@ namespace Gmtl.HandyLib.Tests
             Assert.False(_cache.Empty);
         }
 
-        [Test]
+        [Fact]
         public void Empty_AfterDeleteAll_ReturnsTrue()
         {
             var item = new Item { Id = 1, Name = "Test Item" };
@@ -315,13 +312,13 @@ namespace Gmtl.HandyLib.Tests
             Assert.True(_cache.Empty);
         }
 
-        [Test]
+        [Fact]
         public void Count_EmptyCache_ReturnsZero()
         {
-            Assert.AreEqual(0, _cache.Count);
+            Assert.Equal(0, _cache.Count);
         }
 
-        [Test]
+        [Fact]
         public void Count_WithItems_ReturnsCorrectCount()
         {
             for (int i = 1; i <= 5; i++)
@@ -329,26 +326,26 @@ namespace Gmtl.HandyLib.Tests
                 _cache.InsertOrUpdate(i, new Item { Id = i, Name = $"Item {i}" });
             }
 
-            Assert.AreEqual(5, _cache.Count);
+            Assert.Equal(5, _cache.Count);
         }
 
-        [Test]
+        [Fact]
         public void Count_AfterUpdate_DoesNotIncrease()
         {
             var item = new Item { Id = 1, Name = "Original" };
             _cache.InsertOrUpdate(item.Id, item);
-            Assert.AreEqual(1, _cache.Count);
+            Assert.Equal(1, _cache.Count);
 
             item.Name = "Updated";
             _cache.InsertOrUpdate(item.Id, item);
-            Assert.AreEqual(1, _cache.Count);
+            Assert.Equal(1, _cache.Count);
         }
 
         #endregion
 
         #region FindBy Tests
 
-        [Test]
+        [Fact]
         public void FindBy_WithFilter_ReturnsFilteredResults()
         {
             var i1 = new Item { Id = 1, Name = "Adam" };
@@ -361,12 +358,12 @@ namespace Gmtl.HandyLib.Tests
 
             var result = _cache.FindBy<string>(x => x.Name.StartsWith("A") || x.Name.StartsWith("B"));
             var items = result.ToList();
-            Assert.AreEqual(2, items.Count);
+            Assert.Equal(2, items.Count);
             Assert.Contains(i1, items);
             Assert.Contains(i2, items);
         }
 
-        [Test]
+        [Fact]
         public void FindBy_WithOrdering_ReturnsOrderedResults()
         {
             var i1 = new Item { Id = 1, Name = "Zebra" };
@@ -380,13 +377,13 @@ namespace Gmtl.HandyLib.Tests
             var result = _cache.FindBy<string>(x => true, x => x.Name, OrderDirection.Ascending);
             var items = result.ToList();
 
-            Assert.AreEqual(3, items.Count);
-            Assert.AreEqual("Apple", items[0].Name);
-            Assert.AreEqual("Mango", items[1].Name);
-            Assert.AreEqual("Zebra", items[2].Name);
+            Assert.Equal(3, items.Count);
+            Assert.Equal("Apple", items[0].Name);
+            Assert.Equal("Mango", items[1].Name);
+            Assert.Equal("Zebra", items[2].Name);
         }
 
-        [Test]
+        [Fact]
         public void FindBy_WithDescendingOrder_ReturnsReverseOrderedResults()
         {
             var i1 = new Item { Id = 1, Name = "Zebra" };
@@ -400,13 +397,13 @@ namespace Gmtl.HandyLib.Tests
             var result = _cache.FindBy<string>(x => true, x => x.Name, OrderDirection.Descending);
             var items = result.ToList();
 
-            Assert.AreEqual(3, items.Count);
-            Assert.AreEqual("Zebra", items[0].Name);
-            Assert.AreEqual("Mango", items[1].Name);
-            Assert.AreEqual("Apple", items[2].Name);
+            Assert.Equal(3, items.Count);
+            Assert.Equal("Zebra", items[0].Name);
+            Assert.Equal("Mango", items[1].Name);
+            Assert.Equal("Apple", items[2].Name);
         }
 
-        [Test]
+        [Fact]
         public void FindBy_WithPagination_ReturnsPagedResults()
         {
             for (int i = 1; i <= 25; i++)
@@ -415,20 +412,20 @@ namespace Gmtl.HandyLib.Tests
             }
 
             var page1 = _cache.FindBy<int>(x => true, x => x.Id, pageSize: 10, page: 1);
-            Assert.AreEqual(10, page1.Count);
-            Assert.AreEqual(25, page1.TotalCount);
-            Assert.AreEqual(1, page1.PageNumber);
+            Assert.Equal(10, page1.Count);
+            Assert.Equal(25, page1.TotalCount);
+            Assert.Equal(1, page1.PageNumber);
 
             var page2 = _cache.FindBy<int>(x => true, x => x.Id, pageSize: 10, page: 2);
-            Assert.AreEqual(10, page2.Count);
-            Assert.AreEqual(25, page2.TotalCount);
-            Assert.AreEqual(2, page2.PageNumber);
+            Assert.Equal(10, page2.Count);
+            Assert.Equal(25, page2.TotalCount);
+            Assert.Equal(2, page2.PageNumber);
 
             var page3 = _cache.FindBy<int>(x => true, x => x.Id, pageSize: 10, page: 3);
-            Assert.AreEqual(5, page3.Count);
+            Assert.Equal(5, page3.Count);
         }
 
-        [Test]
+        [Fact]
         public void FindBy_WithFilterAndPagination_ReturnsFilteredPages()
         {
             for (int i = 1; i <= 20; i++)
@@ -437,11 +434,11 @@ namespace Gmtl.HandyLib.Tests
             }
 
             var result = _cache.FindBy<int>(x => x.Id % 2 == 0, x => x.Id, pageSize: 5, page: 1);
-            Assert.AreEqual(5, result.Count);
-            Assert.AreEqual(10, result.TotalCount); // 10 even items total
+            Assert.Equal(5, result.Count);
+            Assert.Equal(10, result.TotalCount); // 10 even items total
         }
 
-        [Test]
+        [Fact]
         public void FindBy_WithPaginationAndOrdering_ReturnsCorrectPageAndOrder()
         {
             // Clear and repopulate for this specific test
@@ -454,16 +451,16 @@ namespace Gmtl.HandyLib.Tests
             var result = _cache.FindBy<int>(x => true, x => x.Id, OrderDirection.Descending, page: 1, pageSize: 3);
 
             var items = result.ToList();
-            Assert.AreEqual(3, result.Count);
-            Assert.AreEqual(10, result.TotalCount);
-            Assert.AreEqual(1, result.PageNumber);
+            Assert.Equal(3, result.Count);
+            Assert.Equal(10, result.TotalCount);
+            Assert.Equal(1, result.PageNumber);
             // Should be descending, so highest IDs first
-            Assert.AreEqual(10, items[0].Id);
-            Assert.AreEqual(9, items[1].Id);
-            Assert.AreEqual(8, items[2].Id);
+            Assert.Equal(10, items[0].Id);
+            Assert.Equal(9, items[1].Id);
+            Assert.Equal(8, items[2].Id);
         }
 
-        [Test]
+        [Fact]
         public void FindBy_NoMatches_ReturnsEmptyList()
         {
             var i1 = new Item { Id = 1, Name = "Adam" };
@@ -473,15 +470,15 @@ namespace Gmtl.HandyLib.Tests
             _cache.InsertOrUpdate(i2.Id, i2);
 
             var result = _cache.FindBy<string>(x => x.Name == "Nonexistent");
-            Assert.AreEqual(0, result.Count);
-            Assert.AreEqual(0, result.TotalCount);
+            Assert.Equal(0, result.Count);
+            Assert.Equal(0, result.TotalCount);
         }
 
         #endregion
 
         #region UpdateCache Tests
 
-        [Test]
+        [Fact]
         public void UpdateCache_WithOverrideType_UpdatesExistingItem()
         {
             var item1 = new Item { Id = 1, Name = "Original" };
@@ -491,32 +488,32 @@ namespace Gmtl.HandyLib.Tests
             _cache.UpdateCache(item2.Id, item2, CacheUpdateType.Override);
 
             var retrieved = _cache.Get(item2.Id);
-            Assert.AreEqual("Updated", retrieved.Name);
+            Assert.Equal("Updated", retrieved.Name);
         }
 
-        [Test]
+        [Fact]
         public void UpdateCache_WithOverrideType_InsertsNewItem()
         {
             var item = new Item { Id = 1, Name = "New Item" };
             _cache.UpdateCache(item.Id, item, CacheUpdateType.Override);
 
             var retrieved = _cache.Get(item.Id);
-            Assert.AreEqual("New Item", retrieved.Name);
+            Assert.Equal("New Item", retrieved.Name);
         }
 
-        [Test]
+        [Fact]
         public void UpdateCache_WithDeleteType_RemovesItem()
         {
             var item = new Item { Id = 1, Name = "To Delete" };
             _cache.InsertOrUpdate(item.Id, item);
-            Assert.AreEqual(1, _cache.Count);
+            Assert.Equal(1, _cache.Count);
 
             _cache.UpdateCache(item.Id, item, CacheUpdateType.Delete);
-            Assert.AreEqual(0, _cache.Count);
+            Assert.Equal(0, _cache.Count);
             Assert.False(_cache.HasKey(item.Id));
         }
 
-        [Test]
+        [Fact]
         public void UpdateCache_WithInvalidType_ThrowsException()
         {
             var item = new Item { Id = 1, Name = "Test" };

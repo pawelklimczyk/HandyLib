@@ -5,14 +5,13 @@
 // -------------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class RandomStringTests
     {
-        [Test]
+        [Fact]
         public void RandomString_shouldReturnRandomString()
         {
             //Arrange
@@ -25,12 +24,13 @@ namespace Gmtl.HandyLib.Tests
             }
 
             //Assert
-            Assert.That(uniqueStringList, Is.Unique);
+            Assert.Equal(uniqueStringList.Count, new HashSet<string>(uniqueStringList).Count);
         }
 
-        [TestCase(4)]
-        [TestCase(16)]
-        [TestCase(32)]
+        [Theory]
+        [InlineData(4)]
+        [InlineData(16)]
+        [InlineData(32)]
         public void RandomString_shouldReturnRandomStringOfSizeX(int stringLength)
         {
             //Arrange
@@ -46,38 +46,40 @@ namespace Gmtl.HandyLib.Tests
             //Assert
             for (int i = 0; i < itemsCount; i++)
             {
-                Assert.That(uniqueStringList[i].Length, Is.EqualTo(stringLength));
+                Assert.Equal(stringLength, uniqueStringList[i].Length);
             }
         }
 
-        [Test]
+        [Fact]
         public void RandomString_Next_withoutArguments_shouldReturnNonEmptyBoundedString()
         {
             for (int i = 0; i < 100; i++)
             {
-                Assert.That(HLRandomizer.RandomString.Next().Length, Is.InRange(1, 32));
+                Assert.InRange(HLRandomizer.RandomString.Next().Length, 1, 32);
             }
         }
 
-        [TestCase(1)]
-        [TestCase(5)]
+        [Theory]
+        [InlineData(1)]
+        [InlineData(5)]
         public void RandomString_NextWithMax_shouldNotExceedMax(int max)
         {
             for (int i = 0; i < 100; i++)
             {
-                Assert.That(HLRandomizer.RandomString.Next(max).Length, Is.InRange(1, max));
+                Assert.InRange(HLRandomizer.RandomString.Next(max).Length, 1, max);
             }
         }
 
-        [Test]
+        [Fact]
         public void RandomString_shouldContainOnlyLetters()
         {
-            Assert.That(HLRandomizer.RandomString.NextExact(200), Does.Match("^[a-zA-Z]+$"));
+            Assert.Matches("^[a-zA-Z]+$", HLRandomizer.RandomString.NextExact(200));
         }
 
-        [TestCase(0, 5)]
-        [TestCase(-1, 5)]
-        [TestCase(5, 4)]
+        [Theory]
+        [InlineData(0, 5)]
+        [InlineData(-1, 5)]
+        [InlineData(5, 4)]
         public void RandomString_invalidLengths_shouldThrow(int min, int max)
         {
             Assert.Throws<System.ArgumentException>(() => HLRandomizer.RandomString.Next(min, max));

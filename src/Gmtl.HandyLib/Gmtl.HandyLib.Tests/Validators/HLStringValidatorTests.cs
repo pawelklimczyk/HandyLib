@@ -1,34 +1,35 @@
 ﻿using Gmtl.HandyLib.Validators;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests.Validators
 {
-    [TestFixture]
     public class HLStringValidatorTests
     {
-        [TestCase("Just a string without a link", ExpectedResult = false)]
-        [TestCase("Just a string without a link. ok ", ExpectedResult = false)]
-        [TestCase("", ExpectedResult = false)]
-        [TestCase("https://", ExpectedResult = false)]
-        [TestCase("https://.", ExpectedResult = false)]
-        public bool ShouldNotContainWebsiteAddress(string input)
+        [Theory]
+        [InlineData("Just a string without a link", false)]
+        [InlineData("Just a string without a link. ok ", false)]
+        [InlineData("", false)]
+        [InlineData("https://", false)]
+        [InlineData("https://.", false)]
+        public void ShouldNotContainWebsiteAddress(string input, bool expected)
         {
-            return input.ContainsWebsiteUrl();
+            Assert.Equal(expected, input.ContainsWebsiteUrl());
         }
 
-        [TestCase("[MalformedLink]example.com)", ExpectedResult = true)]
-        [TestCase("example.com", ExpectedResult = true)]
-        [TestCase("https://www.example.com", ExpectedResult = true)]
-        [TestCase("http://example.com", ExpectedResult = true)]
-        [TestCase("https://subdomain.example.com", ExpectedResult = true)]
-        [TestCase("[Link](https://www.example.com)", ExpectedResult = true)]
-        [TestCase("This text contains a link: https://www.example.com in the middle.", ExpectedResult = true)]
-        [TestCase("This text contains a link with subfolder: https://www.example.com/path/test.php in the middle.", ExpectedResult = true)]
-        [TestCase("http://192.168.10.10", ExpectedResult = true)]
-        [TestCase("server at 10.20.30.40 is up", ExpectedResult = true)]
-        public bool ShouldContainWebsiteAddress(string input)
+        [Theory]
+        [InlineData("[MalformedLink]example.com)", true)]
+        [InlineData("example.com", true)]
+        [InlineData("https://www.example.com", true)]
+        [InlineData("http://example.com", true)]
+        [InlineData("https://subdomain.example.com", true)]
+        [InlineData("[Link](https://www.example.com)", true)]
+        [InlineData("This text contains a link: https://www.example.com in the middle.", true)]
+        [InlineData("This text contains a link with subfolder: https://www.example.com/path/test.php in the middle.", true)]
+        [InlineData("http://192.168.10.10", true)]
+        [InlineData("server at 10.20.30.40 is up", true)]
+        public void ShouldContainWebsiteAddress(string input, bool expected)
         {
-            return input.ContainsWebsiteUrl();
+            Assert.Equal(expected, input.ContainsWebsiteUrl());
         }
     }
 }

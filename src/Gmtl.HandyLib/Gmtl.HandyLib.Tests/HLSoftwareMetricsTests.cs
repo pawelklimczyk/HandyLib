@@ -1,47 +1,46 @@
 ﻿using System.Reflection;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class HLSoftwareMetricsTests
     {
-        [Test]
+        [Fact]
         public void HLSoftwareMetrics_shouldReturnMetrics()
         {
             // The metrics describe the entry assembly; the .NET Framework test host has none.
-            Assume.That(Assembly.GetEntryAssembly(), Is.Not.Null);
+            Assert.SkipWhen(Assembly.GetEntryAssembly() is null, "precondition: Assembly.GetEntryAssembly() is not null");
 
-            Assert.IsNotEmpty(HLSoftwareMetrics.Title);
-            Assert.IsNotNull(HLSoftwareMetrics.Title);
+            Assert.NotEmpty(HLSoftwareMetrics.Title);
+            Assert.NotNull(HLSoftwareMetrics.Title);
             
-            Assert.IsNotEmpty(HLSoftwareMetrics.Version);
-            Assert.IsNotNull(HLSoftwareMetrics.Version);
+            Assert.NotEmpty(HLSoftwareMetrics.Version);
+            Assert.NotNull(HLSoftwareMetrics.Version);
         }
 
-        [Test]
+        [Fact]
         public void HLSoftwareMetrics_withoutEntryAssembly_shouldReturnEmptyInsteadOfThrowing()
         {
-            Assume.That(Assembly.GetEntryAssembly(), Is.Null);
+            Assert.SkipUnless(Assembly.GetEntryAssembly() is null, "precondition: Assembly.GetEntryAssembly() is null");
 
-            Assert.AreEqual(string.Empty, HLSoftwareMetrics.Version);
-            Assert.AreEqual(string.Empty, HLSoftwareMetrics.Title);
-            Assert.AreEqual(string.Empty, HLSoftwareMetrics.Copyright);
-            Assert.AreEqual(string.Empty, HLSoftwareMetrics.Description);
+            Assert.Equal(string.Empty, HLSoftwareMetrics.Version);
+            Assert.Equal(string.Empty, HLSoftwareMetrics.Title);
+            Assert.Equal(string.Empty, HLSoftwareMetrics.Copyright);
+            Assert.Equal(string.Empty, HLSoftwareMetrics.Description);
         }
 
-        [Test]
+        [Fact]
         public void HLSoftwareMetrics_CopyrightAndDescription_shouldMatchEntryAssemblyAttributes()
         {
             var entryAssembly = Assembly.GetEntryAssembly();
-            Assume.That(entryAssembly, Is.Not.Null);
+            Assert.SkipWhen(entryAssembly is null, "precondition: entryAssembly is not null");
 
             // Missing attributes come back as empty, not null and not an exception.
             var copyright = entryAssembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? string.Empty;
             var description = entryAssembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description ?? string.Empty;
 
-            Assert.AreEqual(copyright, HLSoftwareMetrics.Copyright);
-            Assert.AreEqual(description, HLSoftwareMetrics.Description);
+            Assert.Equal(copyright, HLSoftwareMetrics.Copyright);
+            Assert.Equal(description, HLSoftwareMetrics.Description);
         }
     }
 }

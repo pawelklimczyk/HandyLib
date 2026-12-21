@@ -1,12 +1,11 @@
 ﻿using Gmtl.HandyLib.Extensions;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class HLObjectExtensionsTests
     {
-        [Test]
+        [Fact]
         public void ShouldListAllPropertiesAndTheirValues()
         {
             //Arrange
@@ -16,10 +15,10 @@ namespace Gmtl.HandyLib.Tests
             string result = obj.PropertyList();
 
             //Assert
-            StringAssert.Contains("123", result);
-            StringAssert.Contains("IntValue", result);
-            StringAssert.Contains("strVal", result);
-            StringAssert.Contains("StringValue", result);
+            Assert.Contains("123", result);
+            Assert.Contains("IntValue", result);
+            Assert.Contains("strVal", result);
+            Assert.Contains("StringValue", result);
         }
 
         class TestClass

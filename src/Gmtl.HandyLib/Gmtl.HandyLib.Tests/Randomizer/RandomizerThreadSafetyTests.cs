@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Gmtl.HandyLib.Randomizer;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests.Randomizer
 {
@@ -11,13 +11,12 @@ namespace Gmtl.HandyLib.Tests.Randomizer
     /// The randomizers share one Random across threads, so they must serialize access to it.
     /// A seeded Random is used because it takes the legacy algorithm on every runtime, the one that degenerates.
     /// </summary>
-    [TestFixture]
     public class RandomizerThreadSafetyTests
     {
         private const int Threads = 16;
         private const int CallsPerThread = 50_000;
 
-        [Test]
+        [Fact]
         public void RandomString_concurrentUse_doesNotCorruptRandom()
         {
             var randomString = new RandomString(new Random(42));
@@ -31,10 +30,10 @@ namespace Gmtl.HandyLib.Tests.Randomizer
             });
 
             var afterwards = Enumerable.Range(0, 1000).Select(_ => randomString.NextExact(10)).ToList();
-            Assert.That(afterwards.Distinct().Count(), Is.GreaterThan(990), "Random degenerated: " + afterwards[0]);
+            Assert.True(afterwards.Distinct().Count() > 990);
         }
 
-        [Test]
+        [Fact]
         public void RandomDouble_concurrentUse_doesNotCorruptRandom()
         {
             var randomDouble = new RandomDouble(new Random(42));
@@ -49,7 +48,7 @@ namespace Gmtl.HandyLib.Tests.Randomizer
             });
 
             var afterwards = Enumerable.Range(0, 1000).Select(_ => randomDouble.Next(0, int.MaxValue)).ToList();
-            Assert.That(afterwards.Distinct().Count(), Is.GreaterThan(990), "Random degenerated: " + afterwards[0]);
+            Assert.True(afterwards.Distinct().Count() > 990);
         }
     }
 }

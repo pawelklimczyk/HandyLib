@@ -44,7 +44,7 @@ function Get-TargetFrameworks([string]$projectPath) {
 if (-not $Framework) {
   # Stryker applies --target-framework to the mutated project as well as the test project, and silently
   # falls back to another framework when the library lacks it. So run only frameworks both projects target
-  # (e.g. test net462 has no library net461 counterpart; net48 covers the same NETFULL code).
+  # (e.g. test net472 has no library net461 counterpart; net48 covers the same NETFULL code).
   $testTfms = Get-TargetFrameworks $csproj
   $sourceTfms = Get-TargetFrameworks $sourceCsproj
   $Framework = $testTfms | Where-Object { $sourceTfms -contains $_ }

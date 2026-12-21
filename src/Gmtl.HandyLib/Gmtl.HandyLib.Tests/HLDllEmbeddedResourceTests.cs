@@ -5,14 +5,13 @@
 // -------------------------------------------------------------------------------------------------------------------
 
 using System.Reflection;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class HLDllEmbeddedResourceTests
     {
-        [Test]
+        [Fact]
         public void DllEmbeddedResource_ShouldReatTextResourceFromCurrentAssembly()
         {
             //Assert
@@ -23,10 +22,10 @@ namespace Gmtl.HandyLib.Tests
             string content = HLDllEmbeddedResource.GetTextResource(path);
 
             //Assert
-            StringAssert.IsMatch(expectedContent, content);
+            Assert.Matches(expectedContent, content);
         }
 
-        [Test]
+        [Fact]
         public void DllEmbeddedResource_ShouldReatTextResourceFromProvidedAssembly()
         {
             //Assert
@@ -38,7 +37,7 @@ namespace Gmtl.HandyLib.Tests
             string content = HLDllEmbeddedResource.GetTextResource(path, assembly);
 
             //Assert
-            StringAssert.IsMatch(expectedContent, content);
+            Assert.Matches(expectedContent, content);
         }
     }
 }

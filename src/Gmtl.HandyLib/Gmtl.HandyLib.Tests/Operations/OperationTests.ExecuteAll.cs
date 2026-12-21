@@ -1,13 +1,12 @@
 ﻿using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 using System.Linq;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationExecuteAllTests
     {
-        [Test]
+        [Fact]
         public void ExecuteAll_All_PassOperation_PassLogic()
         {
             Operation<bool> operation1 = Operation<bool>.Create(() => true);
@@ -17,12 +16,12 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var results = Operation<bool>.ExecuteAll(false, operation1, operation2, operation3);
 
-            Assert.IsTrue(results.Count() == 3);
-            Assert.IsTrue(results.All(r => r.IsSuccess));
-            Assert.IsTrue(results.All(r => r.Value == true));
+            Assert.True(results.Count() == 3);
+            Assert.True(results.All(r => r.IsSuccess));
+            Assert.True(results.All(r => r.Value == true));
         }
 
-        [Test]
+        [Fact]
         public void ExecuteAll_All_PassOperation_FailLogic()
         {
             Operation<bool> operation1 = Operation<bool>.Create(() => true);
@@ -31,13 +30,13 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var results = Operation<bool>.ExecuteAll(false, operation1, operation2, operation3);
 
-            Assert.IsTrue(results.Count() == 3);
-            Assert.IsTrue(results.All(r => r.IsSuccess));
-            Assert.IsTrue(results.Any(r => r.Value == true));
-            Assert.IsTrue(results.Any(r => r.Value == false));
+            Assert.True(results.Count() == 3);
+            Assert.True(results.All(r => r.IsSuccess));
+            Assert.Contains(results, r => r.Value == true);
+            Assert.Contains(results, r => r.Value == false);
         }
 
-        [Test]
+        [Fact]
         public void ExecuteAll_All_FailOperation_PassLogic()
         {
             Operation<bool> operation1 = Operation<bool>.Create(() => throw new System.Exception());
@@ -46,17 +45,17 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var results = Operation<bool>.ExecuteAll(false, operation1, operation2, operation3);
 
-            Assert.IsTrue(results.Count() == 3);
-            Assert.IsTrue(results.Any(r => r.IsSuccess));
-            Assert.IsTrue(results.Any(r => !r.IsSuccess));
-            Assert.IsTrue(results.Any(r => r.Value == true));
+            Assert.True(results.Count() == 3);
+            Assert.Contains(results, r => r.IsSuccess);
+            Assert.Contains(results, r => !r.IsSuccess);
+            Assert.Contains(results, r => r.Value == true);
             
             //we would expect that when operation fails then value is in available.
             //But current .net language does not support nullable T
-            //Assert.IsTrue(results.All(r => r.Value != false));
+            //Assert.True(results.All(r => r.Value != false));
         }
 
-        [Test]
+        [Fact]
         public void ExecuteAll_All_FailOperation_FailLogic()
         {
             Operation<bool> operation1 = Operation<bool>.Create(() => throw new System.Exception());
@@ -65,16 +64,16 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var results = Operation<bool>.ExecuteAll(false, operation1, operation2, operation3);
 
-            Assert.IsTrue(results.Count() == 3);
-            Assert.IsTrue(results.Any(r => r.IsSuccess));
-            Assert.IsTrue(results.Any(r => !r.IsSuccess));
-            Assert.IsTrue(results.Any(r => r.Value == true));
-            Assert.IsTrue(results.Any(r => r.Value == false));
+            Assert.True(results.Count() == 3);
+            Assert.Contains(results, r => r.IsSuccess);
+            Assert.Contains(results, r => !r.IsSuccess);
+            Assert.Contains(results, r => r.Value == true);
+            Assert.Contains(results, r => r.Value == false);
         }
 
         // Execute() swallows its own exceptions, so ExecuteAll's catch is only reached when an operation itself
         // cannot be run, e.g. a null entry in the params array.
-        [Test]
+        [Fact]
         public void ExecuteAll_NullOperation_ExitOnError_StopsAfterIt()
         {
             bool thirdRan = false;
@@ -83,14 +82,14 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var results = Operation<bool>.ExecuteAll(true, first, null, third);
 
-            Assert.AreEqual(2, results.Length);
-            Assert.IsTrue(results[0].IsSuccess);
-            Assert.IsFalse(results[1].IsSuccess);
-            Assert.IsFalse(string.IsNullOrEmpty(results[1].Message));
-            Assert.IsFalse(thirdRan);
+            Assert.Equal(2, results.Length);
+            Assert.True(results[0].IsSuccess);
+            Assert.False(results[1].IsSuccess);
+            Assert.False(string.IsNullOrEmpty(results[1].Message));
+            Assert.False(thirdRan);
         }
 
-        [Test]
+        [Fact]
         public void ExecuteAll_NullOperation_ContinueOnError_RunsTheRest()
         {
             Operation<bool> first = Operation<bool>.Create(() => true);
@@ -98,10 +97,10 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var results = Operation<bool>.ExecuteAll(false, first, null, third);
 
-            Assert.AreEqual(3, results.Length);
-            Assert.IsTrue(results[0].IsSuccess);
-            Assert.IsFalse(results[1].IsSuccess);
-            Assert.IsTrue(results[2].IsSuccess);
+            Assert.Equal(3, results.Length);
+            Assert.True(results[0].IsSuccess);
+            Assert.False(results[1].IsSuccess);
+            Assert.True(results[2].IsSuccess);
         }
     }
 }

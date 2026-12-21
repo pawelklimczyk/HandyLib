@@ -1,68 +1,67 @@
 ﻿using Gmtl.HandyLib.Models;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests.Models
 {
-    [TestFixture]
     public class UserMessageTests
     {
-        [Test]
+        [Fact]
         public void CreateInfo_keepsMessageAndTitleInPlace()
         {
             var userMessage = UserMessage.CreateInfo("the message", "the title");
 
-            Assert.AreEqual("the message", userMessage.Message);
-            Assert.AreEqual("the title", userMessage.Title);
-            Assert.AreEqual(UserMessageType.Info, userMessage.Type);
+            Assert.Equal("the message", userMessage.Message);
+            Assert.Equal("the title", userMessage.Title);
+            Assert.Equal(UserMessageType.Info, userMessage.Type);
         }
 
-        [Test]
+        [Fact]
         public void CreateSuccess_keepsMessageAndTitleInPlace()
         {
             var userMessage = UserMessage.CreateSuccess("the message", "the title");
 
-            Assert.AreEqual("the message", userMessage.Message);
-            Assert.AreEqual("the title", userMessage.Title);
-            Assert.AreEqual(UserMessageType.Success, userMessage.Type);
+            Assert.Equal("the message", userMessage.Message);
+            Assert.Equal("the title", userMessage.Title);
+            Assert.Equal(UserMessageType.Success, userMessage.Type);
         }
 
-        [Test]
+        [Fact]
         public void CreateWarning_keepsMessageAndTitleInPlace()
         {
             var userMessage = UserMessage.CreateWarning("the message", "the title");
 
-            Assert.AreEqual("the message", userMessage.Message);
-            Assert.AreEqual("the title", userMessage.Title);
-            Assert.AreEqual(UserMessageType.Warning, userMessage.Type);
+            Assert.Equal("the message", userMessage.Message);
+            Assert.Equal("the title", userMessage.Title);
+            Assert.Equal(UserMessageType.Warning, userMessage.Type);
         }
 
-        [Test]
+        [Fact]
         public void CreateError_keepsMessageAndTitleInPlace()
         {
             var userMessage = UserMessage.CreateError("the message", "the title");
 
-            Assert.AreEqual("the message", userMessage.Message);
-            Assert.AreEqual("the title", userMessage.Title);
-            Assert.AreEqual(UserMessageType.Error, userMessage.Type);
+            Assert.Equal("the message", userMessage.Message);
+            Assert.Equal("the title", userMessage.Title);
+            Assert.Equal(UserMessageType.Error, userMessage.Type);
         }
 
-        [Test]
+        [Fact]
         public void CreateError_withMessageOnly_setsMessageAndLeavesTitleEmpty()
         {
             var userMessage = UserMessage.CreateError("Bad input");
 
-            Assert.AreEqual("Bad input", userMessage.Message);
-            Assert.AreEqual(string.Empty, userMessage.Title);
+            Assert.Equal("Bad input", userMessage.Message);
+            Assert.Equal(string.Empty, userMessage.Title);
         }
 
-        [Test]
+        [Fact]
         public void Create_defaultsToInfo()
         {
             var userMessage = UserMessage.Create("the message", "the title");
 
-            Assert.AreEqual("the message", userMessage.Message);
-            Assert.AreEqual("the title", userMessage.Title);
-            Assert.AreEqual(UserMessageType.Info, userMessage.Type);
+            Assert.Equal("the message", userMessage.Message);
+            Assert.Equal("the title", userMessage.Title);
+            Assert.Equal(UserMessageType.Info, userMessage.Type);
         }
     }
 }

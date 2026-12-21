@@ -1,12 +1,11 @@
 ﻿using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationCallbackTests
     {
-        [Test]
+        [Fact]
         public void TestIfSuccess()
         {
             var assertObject = new AsserObject();
@@ -17,7 +16,7 @@ namespace Gmtl.HandyLib.Tests.Operations
             Assert.True(assertObject.Called);
         }
 
-        [Test]
+        [Fact]
         public void TestIfSuccessAndAlways()
         {
             var assertObject = new AsserObject();
@@ -32,7 +31,7 @@ namespace Gmtl.HandyLib.Tests.Operations
             Assert.True(assertObject2.Called);
         }
 
-        [Test]
+        [Fact]
         public void TestIfErrorWhenExceptionThrown()
         {
             int a = 0;
@@ -48,7 +47,7 @@ namespace Gmtl.HandyLib.Tests.Operations
             Assert.True(assertObject2.Called);
         }
 
-        [Test]
+        [Fact]
         public void TestChainedOperations()
         {
             var operationObject = new OperationObject();

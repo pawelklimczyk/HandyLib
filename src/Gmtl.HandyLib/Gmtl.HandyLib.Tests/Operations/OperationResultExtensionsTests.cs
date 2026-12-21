@@ -1,46 +1,45 @@
 ﻿using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationResultExtensionsTests
     {
-        [Test]
+        [Fact]
         public void ToOperationResult_wrapsItemInSuccessfulResult()
         {
             var result = 42.ToOperationResult();
 
-            Assert.IsTrue(result.IsSuccess);
-            Assert.AreEqual(42, result.Value);
-            Assert.IsEmpty(result.Errors);
+            Assert.True(result.IsSuccess);
+            Assert.Equal(42, result.Value);
+            Assert.Empty(result.Errors);
         }
 
-        [Test]
+        [Fact]
         public void ToOperationResult_onNull_wrapsNullValue()
         {
             string item = null;
 
             var result = item.ToOperationResult();
 
-            Assert.IsTrue(result.IsSuccess);
-            Assert.IsNull(result.Value);
+            Assert.True(result.IsSuccess);
+            Assert.Null(result.Value);
         }
 
-        [Test]
+        [Fact]
         public void ToOtherOperationResult_copiesStatusAndMessage()
         {
             var source = new SourceResult { Status = OperationStatus.Error, Message = "failed" };
 
             var target = source.ToOtherOperationResult<SourceResult, TargetResult>();
 
-            Assert.IsInstanceOf<TargetResult>(target);
-            Assert.AreEqual(OperationStatus.Error, target.Status);
-            Assert.AreEqual("failed", target.Message);
-            Assert.IsFalse(target.IsSuccess);
+            Assert.IsAssignableFrom<TargetResult>(target);
+            Assert.Equal(OperationStatus.Error, target.Status);
+            Assert.Equal("failed", target.Message);
+            Assert.False(target.IsSuccess);
         }
 
-        [Test]
+        [Fact]
         public void ToOtherOperationResult_copiesErrors()
         {
             var source = new SourceResult();
@@ -49,13 +48,13 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var target = source.ToOtherOperationResult<SourceResult, TargetResult>();
 
-            Assert.AreEqual(2, target.Errors.Count);
-            Assert.AreEqual("failed", target.Errors[OperationResult.GeneralError]);
-            Assert.AreEqual("required", target.Errors["field"]);
-            Assert.AreEqual(OperationStatus.Error, target.Status);
+            Assert.Equal(2, target.Errors.Count);
+            Assert.Equal("failed", target.Errors[OperationResult.GeneralError]);
+            Assert.Equal("required", target.Errors["field"]);
+            Assert.Equal(OperationStatus.Error, target.Status);
         }
 
-        [Test]
+        [Fact]
         public void ToOtherOperationResult_keepsSourceStatusEvenWhenErrorsPresent()
         {
             // Status is a public setter, so a result can carry errors yet be marked Success; the copy keeps it.
@@ -65,22 +64,22 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var target = source.ToOtherOperationResult<SourceResult, TargetResult>();
 
-            Assert.IsTrue(target.IsSuccess);
-            Assert.AreEqual("minor", target.Errors["warning"]);
+            Assert.True(target.IsSuccess);
+            Assert.Equal("minor", target.Errors["warning"]);
         }
 
-        [Test]
+        [Fact]
         public void ToOtherOperationResult_ofSuccess_isSuccess()
         {
             var source = new SourceResult { Status = OperationStatus.Success, Message = "done" };
 
             var target = source.ToOtherOperationResult<SourceResult, TargetResult>();
 
-            Assert.IsTrue(target.IsSuccess);
-            Assert.AreEqual("done", target.Message);
+            Assert.True(target.IsSuccess);
+            Assert.Equal("done", target.Message);
         }
 
-        [Test]
+        [Fact]
         public void GetFirstError_returnsMessageOfFirstFailedResult()
         {
             var results = new[]
@@ -90,46 +89,46 @@ namespace Gmtl.HandyLib.Tests.Operations
                 OperationResult<int>.Error("second")
             };
 
-            Assert.AreEqual("first", results.GetFirstError());
+            Assert.Equal("first", results.GetFirstError());
         }
 
-        [Test]
+        [Fact]
         public void GetFirstError_whenAllSucceeded_returnsNull()
         {
             var results = new[] { OperationResult<int>.Success(1), OperationResult<int>.Success(2) };
 
-            Assert.IsNull(results.GetFirstError());
+            Assert.Null(results.GetFirstError());
         }
 
-        [Test]
+        [Fact]
         public void GetFirstError_onEmptyArray_returnsNull()
         {
-            Assert.IsNull(new OperationResult<int>[0].GetFirstError());
+            Assert.Null(new OperationResult<int>[0].GetFirstError());
         }
 
-        [Test]
+        [Fact]
         public void CombineOperationResults_allSuccessfulAndTrue_returnsSuccessTrue()
         {
             var results = new[] { OperationResult<bool>.Success(true), OperationResult<bool>.Success(true) };
 
             var combined = results.CombineOperationResults();
 
-            Assert.IsTrue(combined.IsSuccess);
-            Assert.IsTrue(combined.Value);
+            Assert.True(combined.IsSuccess);
+            Assert.True(combined.Value);
         }
 
-        [Test]
+        [Fact]
         public void CombineOperationResults_allSuccessfulOneFalse_returnsSuccessFalse()
         {
             var results = new[] { OperationResult<bool>.Success(true), OperationResult<bool>.Success(false) };
 
             var combined = results.CombineOperationResults();
 
-            Assert.IsTrue(combined.IsSuccess);
-            Assert.IsFalse(combined.Value);
+            Assert.True(combined.IsSuccess);
+            Assert.False(combined.Value);
         }
 
-        [Test]
+        [Fact]
         public void CombineOperationResults_anyFailed_returnsErrorWithFirstFailureMessage()
         {
             var results = new[]
@@ -141,12 +140,12 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var combined = results.CombineOperationResults();
 
-            Assert.IsFalse(combined.IsSuccess);
-            Assert.IsFalse(combined.Value);
-            Assert.AreEqual("first failure", combined.Message);
+            Assert.False(combined.IsSuccess);
+            Assert.False(combined.Value);
+            Assert.Equal("first failure", combined.Message);
         }
 
-        [Test]
+        [Fact]
         public void CombineOperationResults_failedWithNullMessage_usesFallbackMessage()
         {
             var failed = OperationResult<bool>.Success(true);
@@ -155,28 +154,28 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var combined = new[] { failed }.CombineOperationResults();
 
-            Assert.IsFalse(combined.IsSuccess);
-            Assert.AreEqual("Unknown error occurred.", combined.Message);
+            Assert.False(combined.IsSuccess);
+            Assert.Equal("Unknown error occurred.", combined.Message);
         }
 
-        [Test]
+        [Fact]
         public void CombineOperationResults_onEmptyArray_returnsError()
         {
             var combined = new OperationResult<bool>[0].CombineOperationResults();
 
-            Assert.IsFalse(combined.IsSuccess);
-            Assert.AreEqual("No operations provided.", combined.Message);
+            Assert.False(combined.IsSuccess);
+            Assert.Equal("No operations provided.", combined.Message);
         }
 
-        [Test]
+        [Fact]
         public void CombineOperationResults_onNull_returnsError()
         {
             OperationResult<bool>[] results = null;
 
             var combined = results.CombineOperationResults();
 
-            Assert.IsFalse(combined.IsSuccess);
-            Assert.AreEqual("No operations provided.", combined.Message);
+            Assert.False(combined.IsSuccess);
+            Assert.Equal("No operations provided.", combined.Message);
         }
 
         public class SourceResult : OperationResult

@@ -1,13 +1,12 @@
 ﻿using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 using System;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationTests
     {
-        [Test]
+        [Fact]
         public void TestBasicFunction()
         {
             int a = 10, b = 2;
@@ -17,13 +16,13 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             Assert.True(result.Status == OperationStatus.Success);
 
-            Assert.AreEqual(result.Value.Sum, a + b);
-            Assert.AreEqual(result.Value.Deduction, a - b);
-            Assert.AreEqual(result.Value.Multiplication, a * b);
-            Assert.AreEqual(result.Value.Division, a / b);
+            Assert.Equal(result.Value.Sum, a + b);
+            Assert.Equal(result.Value.Deduction, a - b);
+            Assert.Equal(result.Value.Multiplication, a * b);
+            Assert.Equal(result.Value.Division, a / b);
         }
 
-        [Test]
+        [Fact]
         public void TestBasicOperationResult()
         {
             int a = 10, b = 2;
@@ -33,13 +32,13 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             Assert.True(result.Status == OperationStatus.Success);
 
-            Assert.AreEqual(result.Value.Sum, a + b);
-            Assert.AreEqual(result.Value.Deduction, a - b);
-            Assert.AreEqual(result.Value.Multiplication, a * b);
-            Assert.AreEqual(result.Value.Division, a / b);
+            Assert.Equal(result.Value.Sum, a + b);
+            Assert.Equal(result.Value.Deduction, a - b);
+            Assert.Equal(result.Value.Multiplication, a * b);
+            Assert.Equal(result.Value.Division, a / b);
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionBasicFunction()
         {
             int a = 10, b = 0;
@@ -50,7 +49,7 @@ namespace Gmtl.HandyLib.Tests.Operations
             Assert.True(result.Status == OperationStatus.Error);
         }
 
-        [Test]
+        [Fact]
         public void TestExceptionOperationResult()
         {
             int a = 10, b = 0;

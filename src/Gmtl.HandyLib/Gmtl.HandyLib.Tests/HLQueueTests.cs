@@ -1,12 +1,11 @@
 using System;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class HLQueueTests
     {
-        [Test]
+        [Fact]
         public void Enqueue_ShouldIncreaseCount_AndRaiseEnqueuedEvent()
         {
             var queue = new HLQueue<string>();
@@ -16,11 +15,11 @@ namespace Gmtl.HandyLib.Tests
 
             queue.Enqueue("first");
 
-            Assert.That(queue.Count, Is.EqualTo(1));
-            Assert.That(enqueuedRaised, Is.True);
+            Assert.Equal(1, queue.Count);
+            Assert.True(enqueuedRaised);
         }
 
-        [Test]
+        [Fact]
         public void Dequeue_ShouldReturnItemsInFifoOrder_AndRaiseDequeuedEvent()
         {
             var queue = new HLQueue<int>();
@@ -33,12 +32,12 @@ namespace Gmtl.HandyLib.Tests
 
             int dequeuedItem = queue.Dequeue();
 
-            Assert.That(dequeuedItem, Is.EqualTo(10));
-            Assert.That(queue.Count, Is.EqualTo(1));
-            Assert.That(dequeuedRaised, Is.True);
+            Assert.Equal(10, dequeuedItem);
+            Assert.Equal(1, queue.Count);
+            Assert.True(dequeuedRaised);
         }
 
-        [Test]
+        [Fact]
         public void Dequeue_OnEmptyQueue_ShouldThrowInvalidOperationException()
         {
             var queue = new HLQueue<object>();
@@ -46,7 +45,7 @@ namespace Gmtl.HandyLib.Tests
             Assert.Throws<InvalidOperationException>(() => queue.Dequeue());
         }
 
-        [Test]
+        [Fact]
         public void EnqueueAndDequeue_WithoutSubscribers_ShouldNotThrow()
         {
             var queue = new HLQueue<int>();
@@ -54,8 +53,8 @@ namespace Gmtl.HandyLib.Tests
             queue.Enqueue(1);
             int item = queue.Dequeue();
 
-            Assert.That(item, Is.EqualTo(1));
-            Assert.That(queue.Count, Is.EqualTo(0));
+            Assert.Equal(1, item);
+            Assert.Equal(0, queue.Count);
         }
     }
 }

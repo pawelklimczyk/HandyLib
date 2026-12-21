@@ -1,11 +1,10 @@
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class HLCrypterTests
     {
-        [Test]
+        [Fact]
         public void EncryptString_ThenDecryptString_ShouldReturnOriginalText()
         {
             const string plainText = "Hello, HandyLib!";
@@ -13,11 +12,11 @@ namespace Gmtl.HandyLib.Tests
             string encrypted = HLCrypter.EncryptString(plainText);
             string decrypted = HLCrypter.DecryptString(encrypted);
 
-            Assert.AreNotEqual(plainText, encrypted);
-            Assert.AreEqual(plainText, decrypted);
+            Assert.NotEqual(plainText, encrypted);
+            Assert.Equal(plainText, decrypted);
         }
 
-        [Test]
+        [Fact]
         public void EncryptString_CalledTwiceWithSameInput_ShouldProduceDifferentCipherText()
         {
             const string plainText = "same input";
@@ -25,18 +24,18 @@ namespace Gmtl.HandyLib.Tests
             string encryptedFirst = HLCrypter.EncryptString(plainText);
             string encryptedSecond = HLCrypter.EncryptString(plainText);
 
-            Assert.AreNotEqual(encryptedFirst, encryptedSecond);
+            Assert.NotEqual(encryptedFirst, encryptedSecond);
         }
 
-        [Test]
+        [Fact]
         public void DecryptString_WithInvalidCipherText_ShouldReturnEmptyString()
         {
             string result = HLCrypter.DecryptString("not-a-valid-base64-cipher-text");
 
-            Assert.AreEqual(string.Empty, result);
+            Assert.Equal(string.Empty, result);
         }
 
-        [Test]
+        [Fact]
         public void SetEntropy_WithDifferentSeed_ShouldPreventDecryptionOfPreviouslyEncryptedText()
         {
             const string plainText = "seed sensitive text";
@@ -47,10 +46,10 @@ namespace Gmtl.HandyLib.Tests
             HLCrypter.SetEntropy("seed-two");
             string decrypted = HLCrypter.DecryptString(encrypted);
 
-            Assert.AreEqual(string.Empty, decrypted);
+            Assert.Equal(string.Empty, decrypted);
 
             HLCrypter.SetEntropy("seed-one");
-            Assert.AreEqual(plainText, HLCrypter.DecryptString(encrypted));
+            Assert.Equal(plainText, HLCrypter.DecryptString(encrypted));
         }
     }
 }

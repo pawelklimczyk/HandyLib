@@ -2,17 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class HLPredicateBuilderTests
     {
         private List<Item> items;
 
-        [SetUp]
-        public void SetUp()
+        public HLPredicateBuilderTests()
         {
             items = new List<Item>
             {
@@ -22,27 +20,27 @@ namespace Gmtl.HandyLib.Tests
             };
         }
 
-        [Test]
+        [Fact]
         public void True_ShouldMatchAllItems()
         {
             Expression<Func<Item, bool>> predicate = HLPredicateBuilder.True<Item>();
 
             var result = items.AsQueryable().Where(predicate).ToList();
 
-            Assert.AreEqual(3, result.Count);
+            Assert.Equal(3, result.Count);
         }
 
-        [Test]
+        [Fact]
         public void False_ShouldMatchNoItems()
         {
             Expression<Func<Item, bool>> predicate = HLPredicateBuilder.False<Item>();
 
             var result = items.AsQueryable().Where(predicate).ToList();
 
-            Assert.AreEqual(0, result.Count);
+            Assert.Empty(result);
         }
 
-        [Test]
+        [Fact]
         public void And_ShouldCombinePredicatesWithLogicalAnd()
         {
             Expression<Func<Item, bool>> idFilter = i => i.Id > 1;
@@ -51,11 +49,11 @@ namespace Gmtl.HandyLib.Tests
             var combined = idFilter.And(nameFilter);
             var result = items.AsQueryable().Where(combined).ToList();
 
-            Assert.AreEqual(1, result.Count);
-            Assert.AreEqual("Beta", result[0].Name);
+            Assert.Single(result);
+            Assert.Equal("Beta", result[0].Name);
         }
 
-        [Test]
+        [Fact]
         public void Or_ShouldCombinePredicatesWithLogicalOr()
         {
             Expression<Func<Item, bool>> idFilter = i => i.Id == 1;
@@ -64,9 +62,9 @@ namespace Gmtl.HandyLib.Tests
             var combined = idFilter.Or(nameFilter);
             var result = items.AsQueryable().Where(combined).OrderBy(i => i.Id).ToList();
 
-            Assert.AreEqual(2, result.Count);
-            Assert.AreEqual("Alpha", result[0].Name);
-            Assert.AreEqual("Gamma", result[1].Name);
+            Assert.Equal(2, result.Count);
+            Assert.Equal("Alpha", result[0].Name);
+            Assert.Equal("Gamma", result[1].Name);
         }
 
         public class Item

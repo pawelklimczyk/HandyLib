@@ -5,31 +5,32 @@
 // -------------------------------------------------------------------------------------------------------------------
 
 using Gmtl.HandyLib.Validators;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests.Validators
 {
-    [TestFixture]
     public class HLUrlValidatorTests
     {
-        [TestCase("http://onet.pl")]
-        [TestCase("https://onet.pl")]
-        [TestCase("https://aplikuj.hrlink.pl/aplikacja/Doradca-Finansowy-w-punkcie-kredytowym/43237-131481-33-19b-1647.html")]
+        [Theory]
+        [InlineData("http://onet.pl")]
+        [InlineData("https://onet.pl")]
+        [InlineData("https://aplikuj.hrlink.pl/aplikacja/Doradca-Finansowy-w-punkcie-kredytowym/43237-131481-33-19b-1647.html")]
         public void HLUrlValidator_shouldBeUrl(string input)
         {
-            Assert.IsTrue(HLUrlValidator.IsValidUrl(input));
+            Assert.True(HLUrlValidator.IsValidUrl(input));
         }
 
-        [TestCase("test")]
-        [TestCase("test@test.com")]
-        [TestCase("http/onet.pl")]
-        [TestCase("aplikuj.hrlink.pl/aplikacja/Doradca-Finansowy-w-punkcie-kredytowym/43237-131481-33-19b-1647.html")]
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase("   ")]
+        [Theory]
+        [InlineData("test")]
+        [InlineData("test@test.com")]
+        [InlineData("http/onet.pl")]
+        [InlineData("aplikuj.hrlink.pl/aplikacja/Doradca-Finansowy-w-punkcie-kredytowym/43237-131481-33-19b-1647.html")]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
         public void HLUrlValidator_shouldBeInvalidUrl(string input)
         {
-            Assert.IsFalse(HLUrlValidator.IsValidUrl(input));
+            Assert.False(HLUrlValidator.IsValidUrl(input));
         }
     }
 }

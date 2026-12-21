@@ -1,21 +1,20 @@
-﻿using NUnit.Framework;
+﻿using Xunit;
 using System;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class HLClonerTests
     {
-        [Test]
+        [Fact]
         public void ShouldCloneObject()
         {
             Item originalItem = new Item() { Id = 12, Name = "test" };
             Item clone = HLCloner.CloneViaSerialization(originalItem);
 
-            Assert.AreNotEqual(originalItem, clone);
+            Assert.NotEqual(originalItem, clone);
 
-            Assert.AreEqual(originalItem.Id, clone.Id);
-            StringAssert.AreEqualIgnoringCase(originalItem.Name, clone.Name);
+            Assert.Equal(originalItem.Id, clone.Id);
+            Assert.Equal(originalItem.Name, clone.Name, ignoreCase: true);
         }
 
         public class Item

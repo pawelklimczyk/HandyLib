@@ -1,26 +1,25 @@
 using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 using System;
 using System.Collections.Generic;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationResultExtendedTests
     {
-        [Test]
+        [Fact]
         public void AddError_ShouldUpdateStatusToError()
         {
             var result = new OperationResult();
 
             result.AddError("TestKey", "Test error message");
 
-            Assert.That(result.Status, Is.EqualTo(OperationStatus.Error));
-            Assert.That(result.Errors.ContainsKey("TestKey"), Is.True);
-            Assert.That(result.Errors["TestKey"], Is.EqualTo("Test error message"));
+            Assert.Equal(OperationStatus.Error, result.Status);
+            Assert.True(result.Errors.ContainsKey("TestKey"));
+            Assert.Equal("Test error message", result.Errors["TestKey"]);
         }
 
-        [Test]
+        [Fact]
         public void AddErrors_ShouldAddMultipleErrors()
         {
             var result = new OperationResult();
@@ -32,45 +31,45 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             result.AddErrors(errors);
 
-            Assert.That(result.Errors.Count, Is.EqualTo(2));
-            Assert.That(result.Errors["Error1"], Is.EqualTo("First error"));
-            Assert.That(result.Errors["Error2"], Is.EqualTo("Second error"));
+            Assert.Equal(2, result.Errors.Count);
+            Assert.Equal("First error", result.Errors["Error1"]);
+            Assert.Equal("Second error", result.Errors["Error2"]);
         }
 
-        [Test]
+        [Fact]
         public void FromBool_ShouldReturnCorrectOperationResult()
         {
             var successResult = OperationResult.FromBool(true, "Success", "Error");
             var errorResult = OperationResult.FromBool(false, "Success", "Error");
 
-            Assert.That(successResult.IsSuccess, Is.True);
-            Assert.That(successResult.Message, Is.EqualTo("Success"));
+            Assert.True(successResult.IsSuccess);
+            Assert.Equal("Success", successResult.Message);
 
-            Assert.That(errorResult.IsSuccess, Is.False);
-            Assert.That(errorResult.Message, Is.EqualTo("Error"));
+            Assert.False(errorResult.IsSuccess);
+            Assert.Equal("Error", errorResult.Message);
         }
 
-        [Test]
+        [Fact]
         public void GenericSuccess_ShouldSetCorrectValue()
         {
             var result = OperationResult<string>.Success("TestValue", "Success message");
 
-            Assert.That(result.IsSuccess, Is.True);
-            Assert.That(result.Value, Is.EqualTo("TestValue"));
-            Assert.That(result.Message, Is.EqualTo("Success message"));
+            Assert.True(result.IsSuccess);
+            Assert.Equal("TestValue", result.Value);
+            Assert.Equal("Success message", result.Message);
         }
 
-        [Test]
+        [Fact]
         public void GenericError_ShouldSetCorrectValueAndMessage()
         {
             var result = OperationResult<string>.Error("TestValue", "Error message");
 
-            Assert.That(result.IsSuccess, Is.False);
-            Assert.That(result.Value, Is.EqualTo("TestValue"));
-            Assert.That(result.Message, Is.EqualTo("Error message"));
+            Assert.False(result.IsSuccess);
+            Assert.Equal("TestValue", result.Value);
+            Assert.Equal("Error message", result.Message);
         }
 
-        [Test]
+        [Fact]
         public void CombineOperationResults_ShouldReturnCombinedResult()
         {
             var operations = new[]
@@ -82,8 +81,8 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var combinedResult = operations.CombineOperationResults();
 
-            Assert.That(combinedResult.IsSuccess, Is.False);
-            Assert.That(combinedResult.Message, Is.EqualTo("Error occurred"));
+            Assert.False(combinedResult.IsSuccess);
+            Assert.Equal("Error occurred", combinedResult.Message);
         }
     }
 }

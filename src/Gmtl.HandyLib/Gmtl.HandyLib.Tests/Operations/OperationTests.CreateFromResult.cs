@@ -1,12 +1,11 @@
 ﻿using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationCreateFromResultTests
     {
-        [Test]
+        [Fact]
         public void CreateFromSuccessResult_executeReturnsItAndRunsSuccessCallbacks()
         {
             var given = OperationResult<int>.Success(5, "done");
@@ -18,15 +17,15 @@ namespace Gmtl.HandyLib.Tests.Operations
                 .Always(() => alwaysCalled = true);
             var result = operation.Execute();
 
-            Assert.AreSame(given, result);
-            Assert.AreEqual("done", operation.SuccessMsg);
-            Assert.IsNull(operation.ErrorMsg);
-            Assert.IsTrue(successCalled);
-            Assert.IsFalse(errorCalled);
-            Assert.IsTrue(alwaysCalled);
+            Assert.Same(given, result);
+            Assert.Equal("done", operation.SuccessMsg);
+            Assert.Null(operation.ErrorMsg);
+            Assert.True(successCalled);
+            Assert.False(errorCalled);
+            Assert.True(alwaysCalled);
         }
 
-        [Test]
+        [Fact]
         public void CreateFromErrorResult_executeReturnsItAndRunsErrorCallbacks()
         {
             var given = OperationResult<int>.Error(0, "failed");
@@ -38,35 +37,35 @@ namespace Gmtl.HandyLib.Tests.Operations
                 .IfError(() => errorCalled = true);
             var result = operation.Execute();
 
-            Assert.AreSame(given, result);
-            Assert.AreEqual(OperationResult.GeneralError + ": failed, field: required", operation.ErrorMsg);
-            Assert.IsNull(operation.SuccessMsg);
-            Assert.IsFalse(successCalled);
-            Assert.IsTrue(errorCalled);
+            Assert.Same(given, result);
+            Assert.Equal(OperationResult.GeneralError + ": failed, field: required", operation.ErrorMsg);
+            Assert.Null(operation.SuccessMsg);
+            Assert.False(successCalled);
+            Assert.True(errorCalled);
         }
 
-        [Test]
+        [Fact]
         public void CreateFromNullResult_throwsArgumentNullException()
         {
             var exception = Assert.Throws<System.ArgumentNullException>(() => Operation<int>.Create((OperationResult<int>)null));
 
-            Assert.AreEqual("result", exception.ParamName);
+            Assert.Equal("result", exception.ParamName);
         }
 
-        [Test]
+        [Fact]
         public void Execute_whenFuncReturnsNull_returnsErrorWithErrorMsg()
         {
             var operation = Operation<int>.Create(() => (OperationResult<int>)null, errorMsg: "no result");
 
             var result = operation.Execute();
 
-            Assert.IsNotNull(result);
-            Assert.IsFalse(result.IsSuccess);
-            Assert.AreEqual("no result", result.Message);
-            Assert.AreEqual("no result", result.Errors[OperationResult.GeneralError]);
+            Assert.NotNull(result);
+            Assert.False(result.IsSuccess);
+            Assert.Equal("no result", result.Message);
+            Assert.Equal("no result", result.Errors[OperationResult.GeneralError]);
         }
 
-        [Test]
+        [Fact]
         public void Execute_whenFuncReturnsNull_runsErrorAndAlwaysCallbacks()
         {
             bool successCalled = false, errorCalled = false, alwaysCalled = false;
@@ -77,12 +76,12 @@ namespace Gmtl.HandyLib.Tests.Operations
                 .Always(() => alwaysCalled = true)
                 .Execute();
 
-            Assert.IsFalse(successCalled);
-            Assert.IsTrue(errorCalled);
-            Assert.IsTrue(alwaysCalled);
+            Assert.False(successCalled);
+            Assert.True(errorCalled);
+            Assert.True(alwaysCalled);
         }
 
-        [Test]
+        [Fact]
         public void ExecuteAll_whenFuncReturnsNull_addsErrorResultAndStopsOnExitOnError()
         {
             var nullResult = Operation<int>.Create(() => (OperationResult<int>)null);
@@ -90,11 +89,11 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var results = Operation<int>.ExecuteAll(true, nullResult, notRun);
 
-            Assert.AreEqual(1, results.Length);
-            Assert.IsFalse(results[0].IsSuccess);
+            Assert.Single(results);
+            Assert.False(results[0].IsSuccess);
         }
 
-        [Test]
+        [Fact]
         public void ExecuteAll_whenFuncReturnsNull_continuesWithoutExitOnError()
         {
             var nullResult = Operation<int>.Create(() => (OperationResult<int>)null);
@@ -102,10 +101,10 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var results = Operation<int>.ExecuteAll(false, nullResult, next);
 
-            Assert.AreEqual(2, results.Length);
-            Assert.IsFalse(results[0].IsSuccess);
-            Assert.IsTrue(results[1].IsSuccess);
-            Assert.AreEqual(1, results[1].Value);
+            Assert.Equal(2, results.Length);
+            Assert.False(results[0].IsSuccess);
+            Assert.True(results[1].IsSuccess);
+            Assert.Equal(1, results[1].Value);
         }
     }
 }

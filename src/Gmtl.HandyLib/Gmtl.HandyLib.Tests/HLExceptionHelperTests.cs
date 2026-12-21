@@ -9,16 +9,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class HLExceptionHelperTests
     {
         private string serializedException;
 
-        [Test]
+        [Fact]
         public void ExceptionHelper_providedException_shouldSerializeIt()
         {
             //Arrange
@@ -30,15 +29,15 @@ namespace Gmtl.HandyLib.Tests
             //Assert
             var xml = deserializeException(serializedException);
 
-            Assert.That(xml.Name.LocalName, Is.EqualTo("System.Exception"));
-            Assert.That(xml.Nodes().Count(), Is.EqualTo(1));
+            Assert.Equal("System.Exception", xml.Name.LocalName);
+            Assert.Single(xml.Nodes());
 
             XElement messageNode = xml.FirstNode as XElement;
-            Assert.That(messageNode, Is.Not.Null);
-            Assert.That(messageNode.Value, Is.EqualTo(exceptionMessage));
+            Assert.NotNull(messageNode);
+            Assert.Equal(exceptionMessage, messageNode.Value);
         }
 
-        [Test]
+        [Fact]
         public void ExceptionHelper_providedExceptionWith1StackTrace_shouldSerializeIt()
         {
             //Arrange
@@ -52,18 +51,18 @@ namespace Gmtl.HandyLib.Tests
             var xml = deserializeException(serializedException);
 
             List<XElement> xElements = xml.Nodes().OfType<XElement>().ToList();
-            Assert.That(xml.Name.LocalName, Is.EqualTo("System.Exception"));
-            Assert.That(xElements.Count, Is.EqualTo(2));
+            Assert.Equal("System.Exception", xml.Name.LocalName);
+            Assert.Equal(2, xElements.Count);
 
-            Assert.That(xElements.Where(n => n.Name.LocalName == "StackTrace").Count(), Is.EqualTo(1));
-            Assert.That(xElements.Where(n => n.Name.LocalName == "StackTrace").FirstOrDefault().Nodes().Count(), Is.EqualTo(1));
+            Assert.Single(xElements, n => n.Name.LocalName == "StackTrace");
+            Assert.Single(xElements.Where(n => n.Name.LocalName == "StackTrace").FirstOrDefault().Nodes());
 
             XElement messageNode = xElements[0];
-            Assert.That(messageNode, Is.Not.Null);
-            Assert.That(messageNode.Value, Is.EqualTo(exceptionMessage));
+            Assert.NotNull(messageNode);
+            Assert.Equal(exceptionMessage, messageNode.Value);
         }
 
-        [Test]
+        [Fact]
         public void ExceptionHelper_providedExceptionWith5StackTrace_shouldSerializeIt()
         {
             //Arrange
@@ -77,18 +76,18 @@ namespace Gmtl.HandyLib.Tests
             var xml = deserializeException(serializedException);
 
             List<XElement> xElements = xml.Nodes().OfType<XElement>().ToList();
-            Assert.That(xml.Name.LocalName, Is.EqualTo("System.Exception"));
-            Assert.That(xElements.Count, Is.EqualTo(2));
+            Assert.Equal("System.Exception", xml.Name.LocalName);
+            Assert.Equal(2, xElements.Count);
 
-            Assert.That(xElements.Where(n => n.Name.LocalName == "StackTrace").Count(), Is.EqualTo(1));
-            Assert.That(xElements.Where(n => n.Name.LocalName == "StackTrace").FirstOrDefault().Nodes().Count(), Is.EqualTo(5));
+            Assert.Single(xElements, n => n.Name.LocalName == "StackTrace");
+            Assert.Equal(5, xElements.Where(n => n.Name.LocalName == "StackTrace").FirstOrDefault().Nodes().Count());
 
             XElement messageNode = xElements[0];
-            Assert.That(messageNode, Is.Not.Null);
-            Assert.That(messageNode.Value, Is.EqualTo(exceptionMessage));
+            Assert.NotNull(messageNode);
+            Assert.Equal(exceptionMessage, messageNode.Value);
         }
 
-        [Test]
+        [Fact]
         public void ExceptionHelper_providedExceptionAndInnerException_shouldSerializeIt()
         {
             //Arrange
@@ -103,12 +102,12 @@ namespace Gmtl.HandyLib.Tests
             var xml = deserializeException(serializedException);
             
             List<XElement> xElements = xml.Nodes().OfType<XElement>().ToList();
-            Assert.That(xml.Name.LocalName, Is.EqualTo("System.Exception"));
-            Assert.That(xElements.Count, Is.EqualTo(2));
+            Assert.Equal("System.Exception", xml.Name.LocalName);
+            Assert.Equal(2, xElements.Count);
 
-            Assert.That(xElements.Count(n => n.Name.LocalName == "System.Exception"), Is.EqualTo(1));
-            Assert.That(xElements[0].Value, Is.EqualTo(exceptionMessage));
-            Assert.That(xElements[1].Value, Is.EqualTo(innerExceptionMessage));
+            Assert.Equal(1, xElements.Count(n => n.Name.LocalName == "System.Exception"));
+            Assert.Equal(exceptionMessage, xElements[0].Value);
+            Assert.Equal(innerExceptionMessage, xElements[1].Value);
         }
         
         // One stack frame per level. NoInlining plus work after the recursive call keeps the JIT

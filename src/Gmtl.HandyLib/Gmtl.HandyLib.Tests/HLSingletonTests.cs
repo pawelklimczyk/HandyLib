@@ -1,25 +1,24 @@
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class HLSingletonTests
     {
-        [Test]
+        [Fact]
         public void Instance_CalledMultipleTimes_ShouldReturnSameInstance()
         {
             var first = SingletonItem.Instance;
             var second = SingletonItem.Instance;
 
-            Assert.AreSame(first, second);
+            Assert.Same(first, second);
         }
 
-        [Test]
+        [Fact]
         public void Instance_ShouldBeUsableAndPersistStateAcrossAccesses()
         {
             SingletonItem.Instance.Value = "set once";
 
-            Assert.AreEqual("set once", SingletonItem.Instance.Value);
+            Assert.Equal("set once", SingletonItem.Instance.Value);
         }
 
         public class SingletonItem : HLSingleton<SingletonItem>

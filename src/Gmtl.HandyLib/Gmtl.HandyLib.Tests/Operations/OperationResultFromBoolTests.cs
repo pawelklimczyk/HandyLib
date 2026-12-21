@@ -1,41 +1,40 @@
 ﻿using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 using System.Linq;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationResultFromBoolTests
     {
-        [Test]
+        [Fact]
         public void FromBoolTrueShouldCreateSuccessOperationResult()
         {
             OperationResult result = OperationResult.FromBool(true);
 
-            Assert.IsTrue(result.Status == OperationStatus.Success);
+            Assert.True(result.Status == OperationStatus.Success);
         }
 
-        [Test]
+        [Fact]
         public void FromBoolFalseShouldCreateErrorOperationResult()
         {
             OperationResult result = OperationResult.FromBool(false);
 
-            Assert.IsTrue(result.Status == OperationStatus.Error);
+            Assert.True(result.Status == OperationStatus.Error);
         }
 
-        [Test]
+        [Fact]
         public void OperationResultShouldBeCastedToBool()
         {
             OperationResult result1 = OperationResult.FromBool(false);
 
-            Assert.IsTrue(result1 == false);
+            Assert.True(result1 == false);
 
             OperationResult result2 = OperationResult.FromBool(true);
 
-            Assert.IsTrue(result2 == true);
+            Assert.True(result2 == true);
         }
 
-        [Test]
+        [Fact]
         public void OperationResultShouldCopyErrorsFromPreviousOperationResult()
         {
             OperationResult result1 = OperationResult.FromBool(false,"success message","error message");
@@ -43,17 +42,17 @@ namespace Gmtl.HandyLib.Tests.Operations
             result1.AddError("Error2", "message2");
 
             OperationResult result2 = OperationResult.Error(result1);
-            Assert.IsTrue(result2.Errors.Any(e => e.Key == "Error1" && e.Value == "message1"));
-            Assert.IsTrue(result2.Errors.Any(e => e.Key == "Error2" && e.Value == "message2"));
-            Assert.IsTrue(result2.Errors.Count == 3);
+            Assert.Contains(result2.Errors, e => e.Key == "Error1" && e.Value == "message1");
+            Assert.Contains(result2.Errors, e => e.Key == "Error2" && e.Value == "message2");
+            Assert.True(result2.Errors.Count == 3);
         }
 
-        [Test]
+        [Fact]
         public void BooleanOperationResultsShouldBeSuccess()
         {
             OperationResult result = OperationResult.Success();
 
-            Assert.IsTrue(result.Status == OperationStatus.Success);
+            Assert.True(result.Status == OperationStatus.Success);
         }
     }
 }

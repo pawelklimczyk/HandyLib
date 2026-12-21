@@ -5,34 +5,35 @@
 // -------------------------------------------------------------------------------------------------------------------
 
 using Gmtl.HandyLib.Validators;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests.Validators
 {
-    [TestFixture]
     public class HLEmailValidatorTests
     {
-        [TestCase("test@test.com")]
-        [TestCase("TEST.TEST+tag@example.co.uk")]
-        [TestCase("user_name-123@example-domain.org")]
-        [TestCase("  test@test.com  ")]
-        [TestCase("zażółć@example.pl")]
+        [Theory]
+        [InlineData("test@test.com")]
+        [InlineData("TEST.TEST+tag@example.co.uk")]
+        [InlineData("user_name-123@example-domain.org")]
+        [InlineData("  test@test.com  ")]
+        [InlineData("zażółć@example.pl")]
         public void HLEmailValidator_shouldBeValidEmail(string input)
         {
-            Assert.IsTrue(HLEmailValidator.IsValidEmail(input));
+            Assert.True(HLEmailValidator.IsValidEmail(input));
         }
 
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase("   ")]
-        [TestCase("test")]
-        [TestCase("test@test")]
-        [TestCase("test@.com")]
-        [TestCase("test@@test.com")]
-        [TestCase("test test@test.com")]
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        [InlineData("test")]
+        [InlineData("test@test")]
+        [InlineData("test@.com")]
+        [InlineData("test@@test.com")]
+        [InlineData("test test@test.com")]
         public void HLEmailValidator_shouldBeInvalidEmail(string input)
         {
-            Assert.IsFalse(HLEmailValidator.IsValidEmail(input));
+            Assert.False(HLEmailValidator.IsValidEmail(input));
         }
     }
 }

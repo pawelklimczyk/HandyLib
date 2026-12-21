@@ -1,137 +1,136 @@
 ﻿using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 using System;
 using System.Text.Json;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationResultGenericsTests
     {
-        [Test]
+        [Fact]
         public void SuccessOperationResultShouldBeImplicitlyCastToTrue()
         {
             OperationResult<string> result = OperationResult<string>.Success("test");
 
-            Assert.That(result == true, Is.EqualTo(true));
-            Assert.That(result.Errors.Count, Is.EqualTo(0));
+            Assert.True(result == true);
+            Assert.Empty(result.Errors);
         }
 
-        [Test]
+        [Fact]
         public void ErrorOperationResultShouldBeImplicitlyCastToFalse()
         {
             var randomErrorMessage = Guid.NewGuid().ToString();
             OperationResult<string> result = OperationResult<string>.Error(randomErrorMessage);
 
-            Assert.That(result == false, Is.EqualTo(true));
+            Assert.True(result == false);
         }
         
-        [Test]
+        [Fact]
         public void ErrorOperationResultShouldPopulateErrorList()
         {
             var randomErrorMessage = Guid.NewGuid().ToString();
             OperationResult<string> result = OperationResult<string>.Error(randomErrorMessage);
 
-            Assert.That(result.Errors.Count, Is.EqualTo(1));
-            Assert.That(result.Errors.ContainsKey(OperationResult.GeneralError), Is.True);
-            Assert.That(result.Errors[OperationResult.GeneralError], Is.EqualTo(randomErrorMessage));
+            Assert.Single(result.Errors);
+            Assert.True(result.Errors.ContainsKey(OperationResult.GeneralError));
+            Assert.Equal(randomErrorMessage, result.Errors[OperationResult.GeneralError]);
         }
 
-        [Test]
+        [Fact]
         public void OperationShouldBeReturnedAsJsonString()
         {
             string result = OperationResult<string>.Error("test value", "test message").AsJson();
 
             var jsonDocument = EnsureValidJson(result);
-            Assert.That(result, Contains.Substring("false"));
-            Assert.That(result, Contains.Substring("test message"));
-            Assert.That(result, Contains.Substring("test value"));
+            Assert.Contains("false", result);
+            Assert.Contains("test message", result);
+            Assert.Contains("test value", result);
         }
 
-        [Test]
+        [Fact]
         public void OperationShouldBeReturnedAsJsonInt()
         {
             string result = OperationResult<int>.Error(123, "test message").AsJson();
 
             var jsonDocument = EnsureValidJson(result);
-            Assert.That(result, Contains.Substring("false"));
-            Assert.That(result, Contains.Substring("test message"));
-            Assert.That(result, Contains.Substring("123"));
+            Assert.Contains("false", result);
+            Assert.Contains("test message", result);
+            Assert.Contains("123", result);
         }
 
-        [Test]
+        [Fact]
         public void OperationShouldBeReturnedAsJsonStringWithAComplexObject()
         {
             var jsonObj = "{\"field1\":\"value1\", \"field2\":\"value2\"}";
             string result = OperationResult<object>.Error(jsonObj, "test").AsJson();
 
             var jsonDocument = EnsureValidJson(result);
-            Assert.That(result, Contains.Substring("false"));
-            Assert.That(result, Contains.Substring("value1"));
-            Assert.That(result, Contains.Substring("value2"));
+            Assert.Contains("false", result);
+            Assert.Contains("value1", result);
+            Assert.Contains("value2", result);
         }
 
-        [Test]
+        [Fact]
         public void OperationShouldBeReturnedAsJsonStringWithAComplexObjectProvidedAsParam()
         {
             var jsonObj = "{\"field1-edited\":\"value1\", \"field2-edited\":\"value2\"}";
             string result = OperationResult<object>.Error(jsonObj, "test").AsJson();
 
             var jsonDocument = EnsureValidJson(result);
-            Assert.That(result, Contains.Substring("false"));
-            Assert.That(result, Contains.Substring("test"));
-            Assert.That(result, Contains.Substring(jsonObj));
-            Assert.That(result, !Contains.Substring("\"{"));
+            Assert.Contains("false", result);
+            Assert.Contains("test", result);
+            Assert.Contains(jsonObj, result);
+            Assert.DoesNotContain("\"{", result);
         }
 
         // AsJson is [Obsolete]: these only pin its existing output for the branches not covered above.
-        [Test]
+        [Fact]
         public void AsJson_Success_ShouldReportStatusTrue()
         {
             string result = OperationResult<int>.Success(1).AsJson();
 
             EnsureValidJson(result);
-            StringAssert.Contains("\"status\":\"true\"", result);
+            Assert.Contains("\"status\":\"true\"", result);
         }
 
-        [Test]
+        [Fact]
         public void AsJson_NullOrBlankMessage_ShouldWriteEmptyMessage()
         {
             string nullMessage = OperationResult<int>.Success(1, null).AsJson();
             string blankMessage = OperationResult<int>.Success(1, "   ").AsJson();
 
-            StringAssert.Contains("\"message\":\"\"", nullMessage);
-            StringAssert.Contains("\"message\":\"\"", blankMessage);
+            Assert.Contains("\"message\":\"\"", nullMessage);
+            Assert.Contains("\"message\":\"\"", blankMessage);
         }
 
-        [Test]
+        [Fact]
         public void AsJson_NullStringValue_ShouldWriteEmptyString()
         {
             string result = OperationResult<string>.Success(null, "OK").AsJson();
 
             EnsureValidJson(result);
-            StringAssert.Contains("\"data\":\"\"", result);
+            Assert.Contains("\"data\":\"\"", result);
         }
 
-        [Test]
+        [Fact]
         public void AsJson_NullObjectValue_ShouldWriteEmptyObject()
         {
             string result = OperationResult<object>.Success(null, "OK").AsJson();
 
             EnsureValidJson(result);
-            StringAssert.Contains("\"data\":{}", result);
+            Assert.Contains("\"data\":{}", result);
         }
 
-        [Test]
+        [Fact]
         public void AsJson_ObjectNotStartingWithBrace_ShouldBeWrappedInBraces()
         {
             string result = OperationResult<object>.Success("\"field\":1", "OK").AsJson();
 
             EnsureValidJson(result);
-            StringAssert.Contains("\"data\":{\"field\":1}", result);
+            Assert.Contains("\"data\":{\"field\":1}", result);
         }
 
-        [Test]
+        [Fact]
         public void AsJson_WithErrors_ShouldListThem()
         {
             var operationResult = OperationResult<int>.Error(1, "failed");
@@ -140,8 +139,8 @@ namespace Gmtl.HandyLib.Tests.Operations
             string result = operationResult.AsJson();
 
             EnsureValidJson(result);
-            StringAssert.Contains("\"errors\": [", result);
-            StringAssert.Contains("{\"field\":\"is required\"}", result);
+            Assert.Contains("\"errors\": [", result);
+            Assert.Contains("{\"field\":\"is required\"}", result);
         }
 
         private JsonDocument EnsureValidJson(string result)

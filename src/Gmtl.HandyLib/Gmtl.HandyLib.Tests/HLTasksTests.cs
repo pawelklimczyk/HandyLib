@@ -2,14 +2,13 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class HLTasksTests
     {
-        [Test]
+        [Fact]
         public async Task PrimitiveSleep_WithoutAnyToken_ShouldCompleteAfterConfiguredDuration()
         {
             var stopwatch = Stopwatch.StartNew();
@@ -17,10 +16,10 @@ namespace Gmtl.HandyLib.Tests
             await HLTasks.PrimitiveSleep(1);
 
             stopwatch.Stop();
-            Assert.GreaterOrEqual(stopwatch.ElapsedMilliseconds, 900);
+            Assert.True(stopwatch.ElapsedMilliseconds >= 900);
         }
 
-        [Test]
+        [Fact]
         public async Task PrimitiveSleep_WithUncancelledToken_ShouldCompleteAfterConfiguredDuration()
         {
             var stopwatch = Stopwatch.StartNew();
@@ -28,10 +27,10 @@ namespace Gmtl.HandyLib.Tests
             await HLTasks.PrimitiveSleep(1, CancellationToken.None);
 
             stopwatch.Stop();
-            Assert.GreaterOrEqual(stopwatch.ElapsedMilliseconds, 900);
+            Assert.True(stopwatch.ElapsedMilliseconds >= 900);
         }
 
-        [Test]
+        [Fact]
         public async Task PrimitiveSleep_WithCancelledToken_ShouldReturnWithoutThrowing()
         {
             using var cts = new CancellationTokenSource();
@@ -41,10 +40,10 @@ namespace Gmtl.HandyLib.Tests
             await HLTasks.PrimitiveSleep(30, cts.Token);
             stopwatch.Stop();
 
-            Assert.Less(stopwatch.ElapsedMilliseconds, 5000);
+            Assert.True(stopwatch.ElapsedMilliseconds < 5000);
         }
 
-        [Test]
+        [Fact]
         public async Task PrimitiveSleep_CancelledPartway_ShouldReturnBeforeFullDuration()
         {
             using var cts = new CancellationTokenSource();
@@ -54,7 +53,7 @@ namespace Gmtl.HandyLib.Tests
             await HLTasks.PrimitiveSleep(30, cts.Token);
             stopwatch.Stop();
 
-            Assert.Less(stopwatch.ElapsedMilliseconds, 5000);
+            Assert.True(stopwatch.ElapsedMilliseconds < 5000);
         }
     }
 }

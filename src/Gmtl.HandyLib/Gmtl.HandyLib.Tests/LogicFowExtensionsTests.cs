@@ -1,9 +1,8 @@
 ﻿using Gmtl.HandyLib.Extensions;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests
 {
-    [TestFixture]
     public class LogicFowExtensionsTests
     {
         private bool DummyAction(bool returnValue)
@@ -11,7 +10,7 @@ namespace Gmtl.HandyLib.Tests
             return returnValue;
         }
 
-        [Test]
+        [Fact]
         public void TestFalseWithNoState()
         {
             bool trueCalled = false, falseCalled = false, alwaysCalled = false;
@@ -22,12 +21,12 @@ namespace Gmtl.HandyLib.Tests
                 .False(() => { falseCalled = true; })
                 .Always(() => { alwaysCalled = true; });
 
-            Assert.IsTrue(falseCalled);
-            Assert.IsFalse(trueCalled);
-            Assert.IsTrue(alwaysCalled);
+            Assert.True(falseCalled);
+            Assert.False(trueCalled);
+            Assert.True(alwaysCalled);
         }
 
-        [Test]
+        [Fact]
         public void TestFalseWithState()
         {
             bool trueCalled = false, falseCalled = false, alwaysCalled = false;
@@ -39,12 +38,12 @@ namespace Gmtl.HandyLib.Tests
                 .False(state, s => { falseCalled = true; })
                 .Always(state, s => { alwaysCalled = true; });
 
-            Assert.IsTrue(falseCalled);
-            Assert.IsFalse(trueCalled);
-            Assert.IsTrue(alwaysCalled);
+            Assert.True(falseCalled);
+            Assert.False(trueCalled);
+            Assert.True(alwaysCalled);
         }
 
-        [Test]
+        [Fact]
         public void TestTrueWithNoState()
         {
             bool trueCalled = false, falseCalled = false, alwaysCalled = false;
@@ -55,12 +54,12 @@ namespace Gmtl.HandyLib.Tests
                 .False(() => { falseCalled = true; })
                 .Always(() => { alwaysCalled = true; });
 
-            Assert.IsTrue(trueCalled);
-            Assert.IsFalse(falseCalled);
-            Assert.IsTrue(alwaysCalled);
+            Assert.True(trueCalled);
+            Assert.False(falseCalled);
+            Assert.True(alwaysCalled);
         }
 
-        [Test]
+        [Fact]
         public void TestTrueWithState()
         {
             bool trueCalled = false, falseCalled = false, alwaysCalled = false;
@@ -72,9 +71,9 @@ namespace Gmtl.HandyLib.Tests
                 .False(state, s => { falseCalled = true; })
                 .Always(state, s => { alwaysCalled = true; });
 
-            Assert.IsTrue(trueCalled);
-            Assert.IsFalse(falseCalled);
-            Assert.IsTrue(alwaysCalled);
+            Assert.True(trueCalled);
+            Assert.False(falseCalled);
+            Assert.True(alwaysCalled);
         }
     }
 }

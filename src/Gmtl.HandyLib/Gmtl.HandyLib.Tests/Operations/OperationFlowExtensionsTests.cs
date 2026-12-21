@@ -1,12 +1,11 @@
 using Gmtl.HandyLib.Operations;
-using NUnit.Framework;
+using Xunit;
 
 namespace Gmtl.HandyLib.Tests.Operations
 {
-    [TestFixture]
     public class OperationFlowExtensionsTests
     {
-        [Test]
+        [Fact]
         public void IfSuccessShouldInvokeActionForSuccessfulOperationResult()
         {
             var result = OperationResult.Success("ok");
@@ -15,15 +14,15 @@ namespace Gmtl.HandyLib.Tests.Operations
             var returned = result.IfSuccess(current =>
             {
                 called = true;
-                Assert.AreSame(result, current);
-                Assert.That(current.IsSuccess, Is.True);
+                Assert.Same(result, current);
+                Assert.True(current.IsSuccess);
             });
 
-            Assert.That(called, Is.True);
-            Assert.AreSame(result, returned);
+            Assert.True(called);
+            Assert.Same(result, returned);
         }
 
-        [Test]
+        [Fact]
         public void IfSuccessShouldSkipActionForFailedOperationResult()
         {
             var result = OperationResult.Error("error");
@@ -31,11 +30,11 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var returned = result.IfSuccess(_ => called = true);
 
-            Assert.That(called, Is.False);
-            Assert.AreSame(result, returned);
+            Assert.False(called);
+            Assert.Same(result, returned);
         }
 
-        [Test]
+        [Fact]
         public void IfErrorShouldInvokeActionForFailedOperationResult()
         {
             var result = OperationResult.Error("error");
@@ -44,15 +43,15 @@ namespace Gmtl.HandyLib.Tests.Operations
             var returned = result.IfError(current =>
             {
                 called = true;
-                Assert.AreSame(result, current);
-                Assert.That(current.IsSuccess, Is.False);
+                Assert.Same(result, current);
+                Assert.False(current.IsSuccess);
             });
 
-            Assert.That(called, Is.True);
-            Assert.AreSame(result, returned);
+            Assert.True(called);
+            Assert.Same(result, returned);
         }
 
-        [Test]
+        [Fact]
         public void IfErrorShouldSkipActionForSuccessfulOperationResult()
         {
             var result = OperationResult.Success("ok");
@@ -60,11 +59,11 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var returned = result.IfError(_ => called = true);
 
-            Assert.That(called, Is.False);
-            Assert.AreSame(result, returned);
+            Assert.False(called);
+            Assert.Same(result, returned);
         }
 
-        [Test]
+        [Fact]
         public void GenericIfSuccessShouldInvokeActionForSuccessfulOperationResult()
         {
             var result = OperationResult<int>.Success(42, "ok");
@@ -73,16 +72,16 @@ namespace Gmtl.HandyLib.Tests.Operations
             var returned = result.IfSuccess(current =>
             {
                 called = true;
-                Assert.AreSame(result, current);
-                Assert.That(current.IsSuccess, Is.True);
-                Assert.That(current.Value, Is.EqualTo(42));
+                Assert.Same(result, current);
+                Assert.True(current.IsSuccess);
+                Assert.Equal(42, current.Value);
             });
 
-            Assert.That(called, Is.True);
-            Assert.AreSame(result, returned);
+            Assert.True(called);
+            Assert.Same(result, returned);
         }
 
-        [Test]
+        [Fact]
         public void GenericIfSuccessShouldSkipActionForFailedOperationResult()
         {
             var result = OperationResult<int>.Error(42, "error");
@@ -90,11 +89,11 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var returned = result.IfSuccess(_ => called = true);
 
-            Assert.That(called, Is.False);
-            Assert.AreSame(result, returned);
+            Assert.False(called);
+            Assert.Same(result, returned);
         }
 
-        [Test]
+        [Fact]
         public void GenericIfErrorShouldInvokeActionForFailedOperationResult()
         {
             var result = OperationResult<int>.Error(42, "error");
@@ -103,16 +102,16 @@ namespace Gmtl.HandyLib.Tests.Operations
             var returned = result.IfError(current =>
             {
                 called = true;
-                Assert.AreSame(result, current);
-                Assert.That(current.IsSuccess, Is.False);
-                Assert.That(current.Value, Is.EqualTo(42));
+                Assert.Same(result, current);
+                Assert.False(current.IsSuccess);
+                Assert.Equal(42, current.Value);
             });
 
-            Assert.That(called, Is.True);
-            Assert.AreSame(result, returned);
+            Assert.True(called);
+            Assert.Same(result, returned);
         }
 
-        [Test]
+        [Fact]
         public void GenericIfErrorShouldSkipActionForSuccessfulOperationResult()
         {
             var result = OperationResult<int>.Success(42, "ok");
@@ -120,11 +119,11 @@ namespace Gmtl.HandyLib.Tests.Operations
 
             var returned = result.IfError(_ => called = true);
 
-            Assert.That(called, Is.False);
-            Assert.AreSame(result, returned);
+            Assert.False(called);
+            Assert.Same(result, returned);
         }
 
-        [Test]
+        [Fact]
         public void IfSuccessShouldThrowWhenActionIsNullAndResultIsSuccessful()
         {
             var result = OperationResult.Success("ok");
@@ -132,15 +131,15 @@ namespace Gmtl.HandyLib.Tests.Operations
             Assert.Throws<System.NullReferenceException>(() => result.IfSuccess((System.Action<OperationResult>)null));
         }
 
-        [Test]
+        [Fact]
         public void IfSuccessShouldNotThrowWhenActionIsNullAndResultIsError()
         {
             var result = OperationResult.Error("error");
 
-            Assert.DoesNotThrow(() => result.IfSuccess((System.Action<OperationResult>)null));
+            Assert.Null(Record.Exception(() => result.IfSuccess((System.Action<OperationResult>)null)));
         }
 
-        [Test]
+        [Fact]
         public void IfErrorShouldThrowWhenActionIsNullAndResultIsError()
         {
             var result = OperationResult.Error("error");
@@ -148,15 +147,15 @@ namespace Gmtl.HandyLib.Tests.Operations
             Assert.Throws<System.NullReferenceException>(() => result.IfError((System.Action<OperationResult>)null));
         }
 
-        [Test]
+        [Fact]
         public void IfErrorShouldNotThrowWhenActionIsNullAndResultIsSuccessful()
         {
             var result = OperationResult.Success("ok");
 
-            Assert.DoesNotThrow(() => result.IfError((System.Action<OperationResult>)null));
+            Assert.Null(Record.Exception(() => result.IfError((System.Action<OperationResult>)null)));
         }
 
-        [Test]
+        [Fact]
         public void GenericIfSuccessShouldThrowWhenActionIsNullAndResultIsSuccessful()
         {
             var result = OperationResult<int>.Success(1, "ok");
@@ -164,7 +163,7 @@ namespace Gmtl.HandyLib.Tests.Operations
             Assert.Throws<System.NullReferenceException>(() => result.IfSuccess((System.Action<OperationResult<int>>)null));
         }
 
-        [Test]
+        [Fact]
         public void GenericIfErrorShouldThrowWhenActionIsNullAndResultIsError()
         {
             var result = OperationResult<int>.Error(1, "error");
@@ -172,7 +171,7 @@ namespace Gmtl.HandyLib.Tests.Operations
             Assert.Throws<System.NullReferenceException>(() => result.IfError((System.Action<OperationResult<int>>)null));
         }
 
-        [Test]
+        [Fact]
         public void IfSuccessAndIfErrorShouldSupportChaining()
         {
             var result = OperationResult.Success("ok");
@@ -183,12 +182,12 @@ namespace Gmtl.HandyLib.Tests.Operations
                 .IfSuccess(_ => successCalled = true)
                 .IfError(_ => errorCalled = true);
 
-            Assert.That(successCalled, Is.True);
-            Assert.That(errorCalled, Is.False);
-            Assert.AreSame(result, returned);
+            Assert.True(successCalled);
+            Assert.False(errorCalled);
+            Assert.Same(result, returned);
         }
 
-        [Test]
+        [Fact]
         public void GenericIfSuccessAndIfErrorShouldSupportChaining()
         {
             var result = OperationResult<int>.Error(42, "error");
@@ -199,9 +198,9 @@ namespace Gmtl.HandyLib.Tests.Operations
                 .IfSuccess(_ => successCalled = true)
                 .IfError(_ => errorCalled = true);
 
-            Assert.That(successCalled, Is.False);
-            Assert.That(errorCalled, Is.True);
-            Assert.AreSame(result, returned);
+            Assert.False(successCalled);
+            Assert.True(errorCalled);
+            Assert.Same(result, returned);
         }
     }
 }

@@ -1,7 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 	<PropertyGroup>
-		<!-- One leg per library build: net462 exercises the library's net461 asset (the test SDK/adapter need net462+), net48 its net48 asset. -->
-		<TargetFrameworks>net462;net48;net8.0;net10.0</TargetFrameworks>
+		<!-- One leg per library build: net472 exercises the library's net461 asset (xUnit v3 needs net472+), net48 its net48 asset. -->
+		<TargetFrameworks>net472;net48;net8.0;net10.0</TargetFrameworks>
+		<OutputType>Exe</OutputType>
 		<LangVersion>latest</LangVersion>
 		<IsPackable>false</IsPackable>
 		<AssemblyVersion>1.99.0.0</AssemblyVersion>
@@ -18,15 +19,17 @@
 
 	<ItemGroup>
 		<EmbeddedResource Include="Resources\EmbeddedResourceTextFile.txt" />
+		<Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="nunit" Version="3.13.3" />
-		<PackageReference Include="NUnit3TestAdapter" Version="4.4.2" />
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.5.0" />
+		<!-- mtp-off: run under VSTest so `dotnet test` filters, CI and Stryker work unchanged (MTP needs a global.json opt-in on the .NET 10 SDK). -->
+		<PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(TargetFramework)' == 'net462' Or '$(TargetFramework)' == 'net48'">
+	<ItemGroup Condition="'$(TargetFramework)' == 'net472' Or '$(TargetFramework)' == 'net48'">
 		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
 		<Reference Include="System.Security" />
 		<!-- Tests parse JSON with System.Text.Json, which is in-box only on .NET Core 3.0+. -->
