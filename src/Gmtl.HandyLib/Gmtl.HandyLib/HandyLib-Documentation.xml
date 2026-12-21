@@ -757,6 +757,9 @@
             Status of executed operation
             </summary>
         </member>
+        <member name="F:Gmtl.HandyLib.Randomizer.RandomString.DefaultMaxLength">
+            <summary>Longest string Next() (no arguments) returns.</summary>
+        </member>
         <member name="T:Gmtl.HandyLib.Validators.HLPhoneValidator">
             <summary>
             Phone numbers validator

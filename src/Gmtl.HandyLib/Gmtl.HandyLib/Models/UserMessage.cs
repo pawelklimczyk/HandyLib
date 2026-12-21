@@ -17,22 +17,22 @@ namespace Gmtl.HandyLib.Models
 
         public static UserMessage CreateInfo(string message = "", string title = "")
         {
-            return Create(title, message, UserMessageType.Info);
+            return Create(message, title, UserMessageType.Info);
         }
 
         public static UserMessage CreateSuccess(string message = "", string title = "")
         {
-            return Create(title, message, UserMessageType.Success);
+            return Create(message, title, UserMessageType.Success);
         }
 
         public static UserMessage CreateWarning(string message = "", string title = "")
         {
-            return Create(title, message, UserMessageType.Warning);
+            return Create(message, title, UserMessageType.Warning);
         }
 
         public static UserMessage CreateError(string message = "", string title = "")
         {
-            return Create(title, message, UserMessageType.Error);
+            return Create(message, title, UserMessageType.Error);
         }
 
         public static UserMessage Create(string message = "", string title = "",

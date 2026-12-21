@@ -108,6 +108,10 @@ FIXES
 			<Version>10.0.0</Version>
 		</PackageReference>
 	</ItemGroup>
+	<!-- Tests build the internal randomizers over a fake System.Random to force edge cases (e.g. a zero bound). -->
+	<ItemGroup>
+		<InternalsVisibleTo Include="Gmtl.HandyLib.Tests" />
+	</ItemGroup>
 	<ItemGroup>
 	  <Compile Remove="Tasks\**" />
 	  <EmbeddedResource Remove="Tasks\**" />

@@ -10,17 +10,28 @@ namespace Gmtl.HandyLib.Randomizer
 {
     internal class RandomDouble : IRandomDouble
     {
-        private static readonly System.Random random = new System.Random();
+        private static readonly System.Random sharedRandom = new System.Random();
         private const int defaultPrecision = 5;
+
+        private readonly System.Random random;
+
+        public RandomDouble() : this(sharedRandom)
+        {
+        }
+
+        internal RandomDouble(System.Random random)
+        {
+            this.random = random;
+        }
 
         public double Next()
         {
-            return Next(0, random.NextDouble(), defaultPrecision);
+            return Next(0, 1, defaultPrecision);
         }
 
         public double Next(int precision)
         {
-            return Next(0, random.Next(), precision);
+            return Next(0, int.MaxValue, precision);
         }
 
         public double Next(double max, int precision)

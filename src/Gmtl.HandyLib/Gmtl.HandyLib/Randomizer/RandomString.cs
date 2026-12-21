@@ -11,18 +11,32 @@ namespace Gmtl.HandyLib.Randomizer
 {
     internal class RandomString : IRandomString
     {
-        private static readonly System.Random random = new System.Random((int)DateTime.Now.Ticks);
+        private static readonly System.Random sharedRandom = new System.Random((int)DateTime.Now.Ticks);
         private static string lowerCaseLetters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
         private static readonly int lettersCount;
+
+        /// <summary>Longest string Next() (no arguments) returns.</summary>
+        internal const int DefaultMaxLength = 32;
+
+        private readonly System.Random random;
 
         static RandomString()
         {
             lettersCount = lowerCaseLetters.Length;
         }
 
+        public RandomString() : this(sharedRandom)
+        {
+        }
+
+        internal RandomString(System.Random random)
+        {
+            this.random = random;
+        }
+
         public string Next()
         {
-            return Next(1, random.Next());
+            return Next(1, DefaultMaxLength);
         }
 
         public string Next(int max)
