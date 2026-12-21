@@ -55,10 +55,14 @@ namespace Gmtl.HandyLib.Randomizer
 
             StringBuilder builder = new StringBuilder();
 
-            int length = random.Next(min, max + 1);
-            for (int i = 0; i < length; i++)
+            // System.Random is not thread-safe and this one is shared by every instance: serialize the draws.
+            lock (random)
             {
-                builder.Append(lowerCaseLetters[random.Next(lettersCount)]);
+                int length = random.Next(min, max + 1);
+                for (int i = 0; i < length; i++)
+                {
+                    builder.Append(lowerCaseLetters[random.Next(lettersCount)]);
+                }
             }
 
             return builder.ToString();

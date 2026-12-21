@@ -46,6 +46,14 @@ namespace Gmtl.HandyLib.Tests.Operations
         }
 
         [Test]
+        public void CreateFromNullResult_throwsArgumentNullException()
+        {
+            var exception = Assert.Throws<System.ArgumentNullException>(() => Operation<int>.Create((OperationResult<int>)null));
+
+            Assert.AreEqual("result", exception.ParamName);
+        }
+
+        [Test]
         public void Execute_whenFuncReturnsNull_returnsErrorWithErrorMsg()
         {
             var operation = Operation<int>.Create(() => (OperationResult<int>)null, errorMsg: "no result");

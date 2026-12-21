@@ -110,8 +110,12 @@ namespace Gmtl.HandyLib.Operations
         /// <summary>
         /// Create operation that was already executed. Just pass the result
         /// </summary>
+        /// <exception cref="ArgumentNullException"><paramref name="result"/> is null.</exception>
         public static Operation<TResult> Create(OperationResult<TResult> result)
         {
+            if (result == null)
+                throw new ArgumentNullException(nameof(result));
+
             return new Operation<TResult>()
             {
                 _result = result,

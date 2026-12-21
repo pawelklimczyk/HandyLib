@@ -624,6 +624,7 @@
             <summary>
             Create operation that was already executed. Just pass the result
             </summary>
+            <exception cref="T:System.ArgumentNullException"><paramref name="result"/> is null.</exception>
         </member>
         <member name="M:Gmtl.HandyLib.Operations.Operation`1.Create(System.Func{`0},System.String,System.String)">
             <summary>

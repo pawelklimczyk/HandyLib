@@ -58,7 +58,14 @@ namespace Gmtl.HandyLib.Randomizer
         {
             if (min >= max) throw new ArgumentException("min must be lesser then max");
 
-            double value = Math.Round(random.NextDouble() * (max - min) + min, precision);
+            double sample;
+            // System.Random is not thread-safe and this one is shared by every instance: serialize the draws.
+            lock (random)
+            {
+                sample = random.NextDouble();
+            }
+
+            double value = Math.Round(sample * (max - min) + min, precision);
 
             // Rounding can push the value just outside [min, max]; clamp it back.
             if (value < min) return min;
@@ -69,7 +76,10 @@ namespace Gmtl.HandyLib.Randomizer
         private int NextInt(int min, int max)
         {
             if (min >= max) throw new ArgumentException("min must be lesser then max");
-            return random.Next(min, max);
+            lock (random)
+            {
+                return random.Next(min, max);
+            }
         }
     }
 }
