@@ -4,7 +4,7 @@ using NUnit.Framework;
 namespace Gmtl.HandyLib.Tests.Operations
 {
     [TestFixture]
-    public class OperationResultExtensionsTests
+    public class OperationCallbackTests
     {
         [Test]
         public void TestIfSuccess()

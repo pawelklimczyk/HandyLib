@@ -49,5 +49,38 @@ namespace Gmtl.HandyLib.Tests
                 Assert.That(uniqueStringList[i].Length, Is.EqualTo(stringLength));
             }
         }
+
+        [Test]
+        public void RandomString_Next_withoutArguments_shouldReturnNonEmptyBoundedString()
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                Assert.That(HLRandomizer.RandomString.Next().Length, Is.InRange(1, 32));
+            }
+        }
+
+        [TestCase(1)]
+        [TestCase(5)]
+        public void RandomString_NextWithMax_shouldNotExceedMax(int max)
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                Assert.That(HLRandomizer.RandomString.Next(max).Length, Is.InRange(1, max));
+            }
+        }
+
+        [Test]
+        public void RandomString_shouldContainOnlyLetters()
+        {
+            Assert.That(HLRandomizer.RandomString.NextExact(200), Does.Match("^[a-zA-Z]+$"));
+        }
+
+        [TestCase(0, 5)]
+        [TestCase(-1, 5)]
+        [TestCase(5, 4)]
+        public void RandomString_invalidLengths_shouldThrow(int min, int max)
+        {
+            Assert.Throws<System.ArgumentException>(() => HLRandomizer.RandomString.Next(min, max));
+        }
     }
 }

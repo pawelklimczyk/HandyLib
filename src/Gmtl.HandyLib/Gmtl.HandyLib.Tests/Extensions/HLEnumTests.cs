@@ -17,9 +17,11 @@ namespace Gmtl.HandyLib.Tests.Extensions
             Assert.AreEqual(actualOutput, expectedOutput);
         }
 
+        [Test]
         public void HLEnumTests_shouldGetListOfValues()
         {
             var output = HLEnumExtensions.GetValues<TestEnum>().ToList();
+            Assert.AreEqual(3, output.Count);
             Assert.Contains(TestEnum.Value1, output);
             Assert.Contains(TestEnum.Value100, output);
             Assert.Contains(TestEnum.ValueWithoutDescription, output);

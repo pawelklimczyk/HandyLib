@@ -50,5 +50,52 @@ namespace Gmtl.HandyLib.Tests
             Assert.That(generatedValue, Is.LessThanOrEqualTo(max));
             Assert.That(generatedValue, Is.GreaterThanOrEqualTo(min));
         }
+
+        [Test]
+        public void HLRandomizerDouble_Next_shouldReturnValueBetweenZeroAndOne()
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                Assert.That(HLRandomizer.RandomDouble.Next(), Is.InRange(0d, 1d));
+            }
+        }
+
+        [Test]
+        public void HLRandomizerDouble_NextWithPrecision_shouldRoundToPrecision()
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                double value = HLRandomizer.RandomDouble.Next(2);
+
+                Assert.That(value, Is.InRange(0d, (double)int.MaxValue));
+                Assert.AreEqual(System.Math.Round(value, 2), value);
+            }
+        }
+
+        [Test]
+        public void HLRandomizerDouble_NextWithMaxAndPrecision_shouldStayInRange()
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                double value = HLRandomizer.RandomDouble.Next(10.5, 1);
+
+                Assert.That(value, Is.InRange(0d, 10.5));
+                Assert.AreEqual(System.Math.Round(value, 1), value);
+            }
+        }
+
+        [TestCase(5.0, 5.0)]
+        [TestCase(6.0, 5.0)]
+        public void HLRandomizerDouble_minNotLessThanMax_shouldThrow(double min, double max)
+        {
+            Assert.Throws<System.ArgumentException>(() => HLRandomizer.RandomDouble.Next(min, max));
+        }
+
+        [TestCase(5, 5)]
+        [TestCase(6, 5)]
+        public void HLRandomizerInt_minNotLessThanMax_shouldThrow(int min, int max)
+        {
+            Assert.Throws<System.ArgumentException>(() => HLRandomizer.RandomDouble.Next(min, max));
+        }
     }
 }

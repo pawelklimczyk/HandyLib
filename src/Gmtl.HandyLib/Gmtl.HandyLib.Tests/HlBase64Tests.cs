@@ -18,10 +18,25 @@ namespace Gmtl.HandyLib.Tests
             Assert.That(HLBase64.Encode(input), Is.EqualTo(expectedOutput));
         }
 
+        [Test]
         public void HLBase64_shouldEncodeAndDecodeText()
         {
             string text = "Sample text for testing.";
             Assert.That(HLBase64.Decode(HLBase64.Encode(text)), Is.EqualTo(text));
+        }
+
+        [TestCase("c2FtcGxlIHRlc3Q=", "sample test")]
+        [TestCase("", "")]
+        [TestCase("xbzDs8WCdw==", "żółw")]
+        public void HLBase64_providedEncodedText_shouldDecodeItAsUtf8(string input, string expectedOutput)
+        {
+            Assert.That(HLBase64.Decode(input), Is.EqualTo(expectedOutput));
+        }
+
+        [Test]
+        public void HLBase64_providedInvalidBase64_shouldThrowFormatException()
+        {
+            Assert.Throws<System.FormatException>(() => HLBase64.Decode("not base64!"));
         }
     }
 }

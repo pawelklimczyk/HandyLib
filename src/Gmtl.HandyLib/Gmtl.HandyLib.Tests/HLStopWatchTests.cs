@@ -1,4 +1,5 @@
 ﻿using NUnit.Framework;
+using System;
 using System.Threading;
 
 namespace Gmtl.HandyLib.Tests
@@ -51,6 +52,79 @@ namespace Gmtl.HandyLib.Tests
             Assert.Less(elapsed1, UpperBoundMs);
             Assert.Greater(elapsed2, elapsed1);
             Assert.Less(elapsed2, UpperBoundMs * 2);
+        }
+
+        [Test]
+        public void Elapsed_shouldReturnTimeWithoutStoppingTheWatcher()
+        {
+            string key = HLStopWatch.Start("elapsed-key");
+            try
+            {
+                Thread.Sleep(100);
+                long elapsed = HLStopWatch.Elapsed(key);
+
+                Assert.Greater(elapsed, 0);
+                Assert.Less(elapsed, UpperBoundMs);
+                Assert.GreaterOrEqual(HLStopWatch.Elapsed(key), elapsed, "watcher still running");
+            }
+            finally
+            {
+                HLStopWatch.Clean(key);
+            }
+        }
+
+        [Test]
+        public void Start_withKeyInUse_shouldThrow()
+        {
+            string key = HLStopWatch.Start("duplicate-key");
+            try
+            {
+                Assert.Throws<Exception>(() => HLStopWatch.Start(key));
+            }
+            finally
+            {
+                HLStopWatch.Clean(key);
+            }
+        }
+
+        [Test]
+        public void Clean_shouldRemoveWatcherSoKeyCanBeReused()
+        {
+            string key = HLStopWatch.Start("clean-key");
+
+            HLStopWatch.Clean(key);
+
+            Assert.Throws<Exception>(() => HLStopWatch.Elapsed(key));
+            Assert.AreEqual(key, HLStopWatch.Start(key));
+            HLStopWatch.Clean(key);
+        }
+
+        [Test]
+        public void Clean_withUnknownKey_shouldNotThrow()
+        {
+            Assert.DoesNotThrow(() => HLStopWatch.Clean("never-started"));
+        }
+
+        [Test]
+        public void Stop_withUnknownKey_shouldThrow()
+        {
+            Assert.Throws<Exception>(() => HLStopWatch.Stop("never-started"));
+        }
+
+        [Test]
+        public void Elapsed_withUnknownKey_shouldThrow()
+        {
+            Assert.Throws<Exception>(() => HLStopWatch.Elapsed("never-started"));
+        }
+
+        [Test]
+        public void Stop_shouldRemoveWatcher()
+        {
+            string key = HLStopWatch.Start("stop-key");
+
+            HLStopWatch.Stop(key);
+
+            Assert.Throws<Exception>(() => HLStopWatch.Stop(key));
         }
 
         [Test]
