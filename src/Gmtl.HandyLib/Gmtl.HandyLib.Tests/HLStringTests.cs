@@ -121,6 +121,24 @@ namespace Gmtl.HandyLib.Tests
             Assert.That(result, Is.EqualTo(expectedOutput));
         }
 
+        // Parsing stops once maxLength is reached, so a dash hit at the limit is trimmed instead of a
+        // longer slug being cut ("ab-cd" -> "ab-").
+        [TestCase("ab cd", 3, "ab")]
+        [TestCase("abcdef", 3, "abc")]
+        [TestCase("abc", 3, "abc")]
+        // One character can expand past the limit ('æ' -> "ae"): the result is cut to maxLength.
+        [TestCase("æb", 1, "a")]
+        [TestCase("ab cd", 0, "ab-cd")]
+        [TestCase("ab cd", -1, "ab-cd")]
+        public void HLString_ToSlug_withMaxLength_shouldLimitLength(string inputString, int maxLength, string expectedOutput)
+        {
+            //Act
+            string result = HLString.ToSlug(inputString, maxLength);
+
+            //Assert
+            Assert.That(result, Is.EqualTo(expectedOutput));
+        }
+
         [TestCase("<h1>test</h1>", "test")]
         [TestCase("<p>test 123 123</p>", "test 123 123")]
         [TestCase("<br/>test 123 123", "test 123 123")]
