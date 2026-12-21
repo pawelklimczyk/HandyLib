@@ -82,12 +82,38 @@ namespace Gmtl.HandyLib.Tests
         [TestCase("2026-05-17 12:00:00", -10080, "tydzień temu")]
         [TestCase("2026-05-17 12:00:00", -20160, "2 tygodnie temu")]
         [TestCase("2026-05-17 12:00:00", -44640, "ponad miesiąc temu")]
+        // Exact threshold boundaries: each threshold is inclusive on the "older" side.
+        [TestCase("2026-05-17 22:00:00", -1, "1 minut temu")]
+        [TestCase("2026-05-17 22:00:00", -59, "59 minut temu")]
+        [TestCase("2026-05-17 22:00:00", -60, "1 godzin temu")]
+        [TestCase("2026-05-17 12:00:00", -2880, "2 dni temu")]
+        [TestCase("2026-05-17 12:00:00", -43199, "2 tygodnie temu")]
+        [TestCase("2026-05-17 12:00:00", -43200, "ponad miesiąc temu")]
         public void HLDateTime_TimeAgoShouldReturnExpectedText(string startDate, int minutesOffset, string expectedText)
         {
             DateTime referenceTime = DateTime.ParseExact(startDate, "yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture);
             var actualText = referenceTime.AddMinutes(minutesOffset).TimeAgo(referenceTime);
 
             Assert.AreEqual(expectedText, actualText);
+        }
+
+        [Test]
+        public void HLDateTime_TimeAgoWithoutReference_shouldMeasureFromNow()
+        {
+            Assert.AreEqual("5 minut temu", DateTime.Now.AddMinutes(-5).TimeAgo());
+        }
+
+        // Timestamps up to 9999999999 are seconds; anything larger is milliseconds.
+        [Test]
+        public void HLDateTime_FromUnixTimestamp_atSecondsLimit_shouldTreatAsSeconds()
+        {
+            Assert.AreEqual(new DateTime(2286, 11, 20, 17, 46, 39), HLDateTime.FromUnixTimestamp(9999999999L));
+        }
+
+        [Test]
+        public void HLDateTime_FromUnixTimestamp_aboveSecondsLimit_shouldTreatAsMilliseconds()
+        {
+            Assert.AreEqual(new DateTime(1970, 4, 26, 17, 46, 40), HLDateTime.FromUnixTimestamp(10000000000L));
         }
     }
 }

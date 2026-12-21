@@ -121,5 +121,49 @@ namespace Gmtl.HandyLib.Tests
             Assert.That(page.Count, Is.EqualTo(items.Count));
             Assert.That(page[0], Is.EqualTo(firstItemOnPage));
         }
+
+        [Test]
+        public void HLListPage_PageSizeOne_ShouldBeKept()
+        {
+            var page = new HLListPage<int>(new List<int> { 2 }, 3, 2, 1);
+
+            Assert.AreEqual(1, page.PageSize);
+            Assert.AreEqual(3, page.TotalPages);
+            Assert.AreEqual(2, page.FirstItemOnPage);
+            Assert.AreEqual(2, page.LastItemOnPage);
+            Assert.IsTrue(page.HasPreviousPage);
+            Assert.IsTrue(page.HasNextPage);
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        public void HLListPage_PageSizeBelowOne_ShouldFallBackToDefault(int pageSize)
+        {
+            var page = new HLListPage<int>(new List<int> { 1 }, 1, 1, pageSize);
+
+            Assert.AreEqual(HLListPage<int>.DefaultPageSize, page.PageSize);
+        }
+
+        [Test]
+        public void HLListPage_NullItems_ShouldThrowNamingItemsParameter()
+        {
+            var ex = Assert.Throws<ArgumentNullException>(() => new HLListPage<int>(null, 0, 1, 10));
+
+            Assert.AreEqual("items", ex.ParamName);
+        }
+
+        [Test]
+        public void HLListPage_NonGenericEnumerator_ShouldYieldItems()
+        {
+            System.Collections.IEnumerable page = new HLListPage<int>(new List<int> { 1, 2, 3 });
+
+            var items = new List<int>();
+            foreach (object item in page)
+            {
+                items.Add((int)item);
+            }
+
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, items);
+        }
     }
 }

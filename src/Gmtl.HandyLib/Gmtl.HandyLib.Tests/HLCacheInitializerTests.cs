@@ -112,5 +112,23 @@ namespace Gmtl.HandyLib.Tests
             Assert.AreEqual(10, result.Count);
             Assert.AreEqual(1, result.PageNumber);
         }
+
+        [Test]
+        public void FindBy_PageSizeOne_ShouldReturnOneItemPerPage()
+        {
+            var cache = new Cache<int, PagingItem>();
+            cache.DeleteAll();
+            for (int i = 1; i <= 3; i++)
+            {
+                cache.InsertOrUpdate(i, new PagingItem { Id = i });
+            }
+
+            var result = cache.FindBy(x => true, x => x.Id, OrderDirection.Ascending, 2, 1);
+
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual(2, result.First().Id);
+            Assert.AreEqual(1, result.PageSize);
+            Assert.AreEqual(3, result.TotalPages);
+        }
     }
 }

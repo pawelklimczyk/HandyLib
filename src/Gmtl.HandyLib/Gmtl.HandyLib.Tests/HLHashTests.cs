@@ -57,6 +57,35 @@ public class HLHashTests
         Assert.Throws<ArgumentNullException>(() => HLHash.ComputeHash(input));
     }
 
+    [Test]
+    public void HLHash_saltOfExactlyEightBytes_validationShouldBeTrue()
+    {
+        byte[] salt = { 1, 2, 3, 4, 5, 6, 7, 8 };
+        string hash = Convert.ToBase64String(salt) + ":" + HLHash.ComputeHashWithSalt("test", salt);
+
+        Assert.IsTrue(HLHash.ValidateHash(hash, "test"));
+    }
+
+    [Test]
+    public void HLHash_saltShorterThanEightBytes_validationShouldBeFalse()
+    {
+        string hash = Convert.ToBase64String(new byte[7]) + ":" + Convert.ToBase64String(new byte[32]);
+
+        Assert.IsFalse(HLHash.ValidateHash(hash, "test"));
+    }
+
+    [TestCase(31)]
+    [TestCase(33)]
+    public void HLHash_hashPartOfWrongLength_validationShouldBeFalse(int hashLength)
+    {
+        byte[] salt = new byte[32];
+        byte[] validHash = Convert.FromBase64String(HLHash.ComputeHashWithSalt("test", salt));
+        byte[] resized = new byte[hashLength];
+        Array.Copy(validHash, resized, Math.Min(validHash.Length, hashLength));
+
+        Assert.IsFalse(HLHash.ValidateHash(Convert.ToBase64String(salt) + ":" + Convert.ToBase64String(resized), "test"));
+    }
+
     private static IEnumerable<string> TestCases()
     {
         yield return "test";
