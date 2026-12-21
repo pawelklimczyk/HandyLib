@@ -71,5 +71,37 @@ namespace Gmtl.HandyLib.Tests.Operations
             Assert.IsTrue(results.Any(r => r.Value == true));
             Assert.IsTrue(results.Any(r => r.Value == false));
         }
+
+        // Execute() swallows its own exceptions, so ExecuteAll's catch is only reached when an operation itself
+        // cannot be run, e.g. a null entry in the params array.
+        [Test]
+        public void ExecuteAll_NullOperation_ExitOnError_StopsAfterIt()
+        {
+            bool thirdRan = false;
+            Operation<bool> first = Operation<bool>.Create(() => true);
+            Operation<bool> third = Operation<bool>.Create(() => thirdRan = true);
+
+            var results = Operation<bool>.ExecuteAll(true, first, null, third);
+
+            Assert.AreEqual(2, results.Length);
+            Assert.IsTrue(results[0].IsSuccess);
+            Assert.IsFalse(results[1].IsSuccess);
+            Assert.IsFalse(string.IsNullOrEmpty(results[1].Message));
+            Assert.IsFalse(thirdRan);
+        }
+
+        [Test]
+        public void ExecuteAll_NullOperation_ContinueOnError_RunsTheRest()
+        {
+            Operation<bool> first = Operation<bool>.Create(() => true);
+            Operation<bool> third = Operation<bool>.Create(() => true);
+
+            var results = Operation<bool>.ExecuteAll(false, first, null, third);
+
+            Assert.AreEqual(3, results.Length);
+            Assert.IsTrue(results[0].IsSuccess);
+            Assert.IsFalse(results[1].IsSuccess);
+            Assert.IsTrue(results[2].IsSuccess);
+        }
     }
 }

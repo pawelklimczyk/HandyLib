@@ -84,6 +84,66 @@ namespace Gmtl.HandyLib.Tests.Operations
             Assert.That(result, !Contains.Substring("\"{"));
         }
 
+        // AsJson is [Obsolete]: these only pin its existing output for the branches not covered above.
+        [Test]
+        public void AsJson_Success_ShouldReportStatusTrue()
+        {
+            string result = OperationResult<int>.Success(1).AsJson();
+
+            EnsureValidJson(result);
+            StringAssert.Contains("\"status\":\"true\"", result);
+        }
+
+        [Test]
+        public void AsJson_NullOrBlankMessage_ShouldWriteEmptyMessage()
+        {
+            string nullMessage = OperationResult<int>.Success(1, null).AsJson();
+            string blankMessage = OperationResult<int>.Success(1, "   ").AsJson();
+
+            StringAssert.Contains("\"message\":\"\"", nullMessage);
+            StringAssert.Contains("\"message\":\"\"", blankMessage);
+        }
+
+        [Test]
+        public void AsJson_NullStringValue_ShouldWriteEmptyString()
+        {
+            string result = OperationResult<string>.Success(null, "OK").AsJson();
+
+            EnsureValidJson(result);
+            StringAssert.Contains("\"data\":\"\"", result);
+        }
+
+        [Test]
+        public void AsJson_NullObjectValue_ShouldWriteEmptyObject()
+        {
+            string result = OperationResult<object>.Success(null, "OK").AsJson();
+
+            EnsureValidJson(result);
+            StringAssert.Contains("\"data\":{}", result);
+        }
+
+        [Test]
+        public void AsJson_ObjectNotStartingWithBrace_ShouldBeWrappedInBraces()
+        {
+            string result = OperationResult<object>.Success("\"field\":1", "OK").AsJson();
+
+            EnsureValidJson(result);
+            StringAssert.Contains("\"data\":{\"field\":1}", result);
+        }
+
+        [Test]
+        public void AsJson_WithErrors_ShouldListThem()
+        {
+            var operationResult = OperationResult<int>.Error(1, "failed");
+            operationResult.AddError("field", "is required");
+
+            string result = operationResult.AsJson();
+
+            EnsureValidJson(result);
+            StringAssert.Contains("\"errors\": [", result);
+            StringAssert.Contains("{\"field\":\"is required\"}", result);
+        }
+
         private JsonDocument EnsureValidJson(string result)
         {
             try

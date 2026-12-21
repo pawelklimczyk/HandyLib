@@ -45,5 +45,17 @@ namespace Gmtl.HandyLib.Tests
 
             Assert.Throws<InvalidOperationException>(() => queue.Dequeue());
         }
+
+        [Test]
+        public void EnqueueAndDequeue_WithoutSubscribers_ShouldNotThrow()
+        {
+            var queue = new HLQueue<int>();
+
+            queue.Enqueue(1);
+            int item = queue.Dequeue();
+
+            Assert.That(item, Is.EqualTo(1));
+            Assert.That(queue.Count, Is.EqualTo(0));
+        }
     }
 }

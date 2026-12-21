@@ -5,6 +5,8 @@
 // -------------------------------------------------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 
 namespace Gmtl.HandyLib.Tests.HLSerializerTests
@@ -63,6 +65,43 @@ namespace Gmtl.HandyLib.Tests.HLSerializerTests
             SampleXmlTestClass sample = null;
             string xml = HLSerializer.SerializeToXml(sample);
             Assert.That(xml, Is.EqualTo(string.Empty));
+        }
+
+        // useNamespaces=true suppresses the default xsi/xsd declarations; false keeps them.
+        [Test]
+        public void ShouldKeepDefaultNamespacesWhenUseNamespacesIsFalse()
+        {
+            var sample = new SampleXmlTestClass { A = 7, B = "text" };
+
+            string withDefaults = HLSerializer.SerializeToXml(sample, false);
+            string suppressed = HLSerializer.SerializeToXml(sample, true);
+
+            StringAssert.Contains("xmlns:xsi", withDefaults);
+            StringAssert.DoesNotContain("xmlns:xsi", suppressed);
+            Assert.AreEqual(7, HLSerializer.DeserializeFromXml<SampleXmlTestClass>(withDefaults).A);
+        }
+
+        [Test]
+        public void ShouldWrapErrorWhenTypeIsNotXmlSerializable()
+        {
+            var notSerializable = new Dictionary<string, string> { { "key", "value" } };
+
+            var ex = Assert.Throws<Exception>(() => HLSerializer.SerializeToXml(notSerializable));
+
+            Assert.AreEqual("Serialization error occured", ex.Message);
+            Assert.IsNotNull(ex.InnerException);
+        }
+
+        [Test]
+        public void ShouldWrapErrorWhenFileCannotBeWritten()
+        {
+            string file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "missing-dir", "out.xml");
+            var sample = new SampleXmlTestClass { A = 1 };
+
+            var ex = Assert.Throws<Exception>(() => sample.SerializeToXmlFile(file));
+
+            Assert.AreEqual("Serialization error occured", ex.Message);
+            Assert.IsInstanceOf<DirectoryNotFoundException>(ex.InnerException);
         }
 
         [Test]

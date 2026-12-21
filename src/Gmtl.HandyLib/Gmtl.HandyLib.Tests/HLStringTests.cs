@@ -139,6 +139,23 @@ namespace Gmtl.HandyLib.Tests
             Assert.That(result, Is.EqualTo(expectedOutput));
         }
 
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        public void HLString_blankInput_shouldReturnEmptyString(string input)
+        {
+            Assert.AreEqual(string.Empty, HLString.StripHtml(input));
+            Assert.AreEqual(string.Empty, HLString.CleanHtml(input));
+            Assert.AreEqual(string.Empty, HLString.ToSlug(input));
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        public void HLString_ReplaceMulti_nullOrEmptyInput_shouldReturnEmptyString(string input)
+        {
+            Assert.AreEqual(string.Empty, HLString.ReplaceMulti(input));
+        }
+
         [TestCase("<h1>test</h1>", "test")]
         [TestCase("<p>test 123 123</p>", "test 123 123")]
         [TestCase("<br/>test 123 123", "test 123 123")]

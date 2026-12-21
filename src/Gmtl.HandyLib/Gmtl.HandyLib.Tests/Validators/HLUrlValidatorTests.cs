@@ -24,6 +24,9 @@ namespace Gmtl.HandyLib.Tests.Validators
         [TestCase("test@test.com")]
         [TestCase("http/onet.pl")]
         [TestCase("aplikuj.hrlink.pl/aplikacja/Doradca-Finansowy-w-punkcie-kredytowym/43237-131481-33-19b-1647.html")]
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
         public void HLUrlValidator_shouldBeInvalidUrl(string input)
         {
             Assert.IsFalse(HLUrlValidator.IsValidUrl(input));
