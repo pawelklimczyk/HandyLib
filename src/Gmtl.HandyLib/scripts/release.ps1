@@ -189,7 +189,7 @@ try {
 
   if (-not $Yes) {
     Write-Host ''
-    Write-Host "Pushing tag $tag publishes to nuget.org; a published version can only be unlisted, never re-used." -ForegroundColor Yellow
+    Write-Host "Pushing tag $tag starts the GitHub Actions release workflow, which publishes to nuget.org; a published version can only be unlisted, never re-used." -ForegroundColor Yellow
     $answer = Read-Host "Release $PackageId ${newVersion}? Type 'yes' to continue"
     if ($answer -ne 'yes') { throw "Release cancelled by user." }
   }
