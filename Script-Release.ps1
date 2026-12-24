@@ -17,10 +17,10 @@
   If anything fails before the commit, the csproj change is rolled back.
 
 .EXAMPLE
-  pwsh scripts/release.ps1                 # patch bump: 1.0.170 -> 1.0.171
-  pwsh scripts/release.ps1 -Bump minor     # 1.0.170 -> 1.1.0
-  pwsh scripts/release.ps1 -Version 2.0.0  # explicit version
-  pwsh scripts/release.ps1 -DryRun         # checks, tests, pack and summary only
+  pwsh Script-Release.ps1                 # patch bump: 1.0.170 -> 1.0.171
+  pwsh Script-Release.ps1 -Bump minor     # 1.0.170 -> 1.1.0
+  pwsh Script-Release.ps1 -Version 2.0.0  # explicit version
+  pwsh Script-Release.ps1 -DryRun         # checks, tests, pack and summary only
 #>
 [CmdletBinding()]
 param(
@@ -52,7 +52,7 @@ Set-StrictMode -Version Latest
 $PackageId   = 'Gmtl.HandyLib'
 $Workflow    = 'release.yml'
 $scriptRoot  = Split-Path -Parent $MyInvocation.MyCommand.Definition
-$solutionDir = Split-Path -Parent $scriptRoot
+$solutionDir = Join-Path $scriptRoot 'src'
 $repoRoot    = (git -C $solutionDir rev-parse --show-toplevel).Trim()
 $csproj      = Join-Path $solutionDir 'Gmtl.HandyLib/Gmtl.HandyLib.csproj'
 $testProj    = Join-Path $solutionDir 'Gmtl.HandyLib.Tests/Gmtl.HandyLib.Tests.csproj'

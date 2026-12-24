@@ -5,10 +5,10 @@ Runs Stryker mutation tests once per target framework and extracts JSON from the
 
 .DESCRIPTION
 Frameworks run in parallel. They all build the same projects, so each one gets its own temporary
-copy of this folder (tracked and untracked, non-ignored files, uncommitted changes included).
-Uses the Stryker version pinned in .config/dotnet-tools.json (restored, never upgraded).
+copy of src\ (tracked and untracked, non-ignored files, uncommitted changes included).
+Uses the Stryker version pinned in src\.config\dotnet-tools.json (restored, never upgraded).
 
-Results: <TestProject>\StrykerOutput\<timestamp>\<framework>\
+Results: src\<TestProject>\StrykerOutput\<timestamp>\<framework>\
   reports\mutation-report.html
   stryker.log, stryker.err.log
   stryker_raw.json  - whole report
@@ -16,13 +16,13 @@ Results: <TestProject>\StrykerOutput\<timestamp>\<framework>\
   tests_map.json    - test id -> name and location
 
 .EXAMPLE
-.\Script-MutationTests.ps1
+.\Script-MutationTest.ps1
 .EXAMPLE
-.\Script-MutationTests.ps1 -Framework net8.0 -OpenReport
+.\Script-MutationTest.ps1 -Framework net8.0 -OpenReport
 .EXAMPLE
-.\Script-MutationTests.ps1 -Sequential
+.\Script-MutationTest.ps1 -Sequential
 .EXAMPLE
-.\Script-MutationTests.ps1 -ExtractFrom path\to\mutation-report.html
+.\Script-MutationTest.ps1 -ExtractFrom path\to\mutation-report.html
 Only extracts JSON, next to the given report.
 #>
 [CmdletBinding(DefaultParameterSetName = "Run")]
@@ -168,7 +168,7 @@ if ($ExtractFrom) {
   exit 0
 }
 
-$sourceRoot = $PSScriptRoot
+$sourceRoot = Join-Path $PSScriptRoot "src"
 $testCsproj = Join-Path $sourceRoot "$TestProject/$TestProject.csproj"
 $sourceCsproj = Join-Path $sourceRoot "$SourceProject/$SourceProject.csproj"
 

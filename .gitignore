@@ -5,7 +5,7 @@
 *.user
 .vs
 *.lscache
-src/Gmtl.HandyLib/artifacts
+src/artifacts
 CLAUDE.MD   
 .claude/
 

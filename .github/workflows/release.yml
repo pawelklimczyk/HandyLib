@@ -1,4 +1,4 @@
-# Publishes Gmtl.HandyLib to nuget.org when a v<version> tag is pushed (scripts/release.ps1 does that).
+# Publishes Gmtl.HandyLib to nuget.org when a v<version> tag is pushed (Script-Release.ps1 does that).
 # Auth: nuget.org Trusted Publishing (OIDC). No API key is stored; NuGet/login exchanges the GitHub
 # OIDC token for a 1-hour API key. Requires a trusted publishing policy on nuget.org for
 # owner pawelklimczyk / repo HandyLib / workflow release.yml, and a repo secret NUGET_USER
@@ -23,7 +23,7 @@ jobs:
     defaults:
       run:
         shell: pwsh
-        working-directory: src/Gmtl.HandyLib
+        working-directory: src
     steps:
       - uses: actions/checkout@v4
 
