@@ -56,6 +56,11 @@
             Get list of values in enum
             </summary>
         </member>
+        <member name="M:Gmtl.HandyLib.Extensions.HLFormattingExtensions.ToCustomString(System.TimeSpan)">
+            <summary>
+            Short duration text such as "1d 2h 3m 4s". Zero days, hours and minutes are skipped; seconds are always shown.
+            </summary>
+        </member>
         <member name="T:Gmtl.HandyLib.Extensions.HLObjectExtensions">
             <summary>
             Useful extensions for System.Object
@@ -486,6 +491,36 @@
             Counts how many times a character occurs in a string
             </summary>
         </member>
+        <member name="M:Gmtl.HandyLib.HLString.StringToHtml(System.String)">
+            <summary>
+            Converts line breaks to &lt;br /&gt;. Line breaks inside HTML elements are left as they are.
+            Returns input unchanged when it is null or empty.
+            </summary>
+            <remarks>
+            This method does not encode or sanitize anything: do not render its result for untrusted input.
+            </remarks>
+        </member>
+        <member name="M:Gmtl.HandyLib.HLString.ToPlainText(System.String)">
+            <summary>
+            Plain text of an HTML value: tags are removed and entities (such as &amp;amp;) are decoded.
+            Returns input unchanged when it is null or empty.
+            </summary>
+            <remarks>The result is not safe as HTML; encode it on output.</remarks>
+        </member>
+        <member name="M:Gmtl.HandyLib.HLString.SanitizeMemoHtml(System.String)">
+            <summary>
+            Allow-list sanitizer for rich-text (memo) values. Keeps the tags span, div, p, br, h1-h6, ul, ol, li,
+            b, strong, i, em, italic and u, with the attributes style and class. Other elements are removed but
+            their text is kept, except elements such as script, style or iframe, which are removed with their content.
+            Returns input unchanged when it is null or empty. Available on .NET 8 and later.
+            </summary>
+        </member>
+        <member name="M:Gmtl.HandyLib.HLString.ToSafeHtml(System.String)">
+            <summary>
+            Sanitizes untrusted text with <see cref="M:Gmtl.HandyLib.HLString.SanitizeMemoHtml(System.String)"/> and converts its line breaks with
+            <see cref="M:Gmtl.HandyLib.HLString.StringToHtml(System.String)"/>. The result can be rendered as raw HTML. Available on .NET 8 and later.
+            </summary>
+        </member>
         <member name="T:Gmtl.HandyLib.HLTasks">
             <summary>
             System.Threading.Tasks extensions
@@ -498,6 +533,16 @@
             <param name="seconds">sleep duration in seconds</param>
             <param name="tokens">external tokens</param>
             <returns></returns>
+        </member>
+        <member name="T:Gmtl.HandyLib.Models.Annotation.UIEditableAttribute">
+            <summary>
+            Marks a member as editable in a user interface. HandyLib does not read it; the consuming application decides what it means.
+            </summary>
+        </member>
+        <member name="T:Gmtl.HandyLib.Models.Annotation.UIVisibleAttribute">
+            <summary>
+            Marks a member as visible in a user interface. HandyLib does not read it; the consuming application decides what it means.
+            </summary>
         </member>
         <member name="T:Gmtl.HandyLib.Models.Domain.DomainEntityBase`1">
             <summary>

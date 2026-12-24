@@ -6,6 +6,7 @@
 
 using System;
 using System.Globalization;
+using System.Text;
 
 namespace Gmtl.HandyLib.Extensions
 {
@@ -46,6 +47,27 @@ namespace Gmtl.HandyLib.Extensions
             }
 
             return "-";
+        }
+
+        /// <summary>
+        /// Short duration text such as "1d 2h 3m 4s". Zero days, hours and minutes are skipped; seconds are always shown.
+        /// </summary>
+        public static string ToCustomString(this TimeSpan timeSpan)
+        {
+            var sb = new StringBuilder();
+
+            if (timeSpan.Days != 0)
+                sb.Append($"{timeSpan.Days}d ");
+
+            if (timeSpan.Hours != 0)
+                sb.Append($"{timeSpan.Hours}h ");
+
+            if (timeSpan.Minutes != 0)
+                sb.Append($"{timeSpan.Minutes}m ");
+
+            sb.Append($"{timeSpan.Seconds}s");
+
+            return sb.ToString();
         }
 
         public static string ToCurrency(this decimal value)

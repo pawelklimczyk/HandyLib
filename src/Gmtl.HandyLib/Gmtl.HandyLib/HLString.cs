@@ -16,7 +16,7 @@ namespace Gmtl.HandyLib
     /// <summary>
     /// Handy methods related to System.String
     /// </summary>
-    public static class HLString
+    public static partial class HLString
     {
         private static Dictionary<string, Regex> _replaceMultipleRegexCache = new Dictionary<string, Regex>();
         private static Regex _unicodeRegex = new Regex(@"[\u0000-\u0008\u000A-\u001F]", RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.IgnoreCase);
