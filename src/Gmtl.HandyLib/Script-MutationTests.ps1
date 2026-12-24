@@ -33,7 +33,7 @@ param(
   [string]$SourceProject = "Gmtl.HandyLib",
   [Parameter(ParameterSetName = "Run")]
   [string]$Solution = "Gmtl.HandyLib.sln",
-  # Frameworks to mutate under; defaults to those both the test and source project target.
+  # Frameworks to mutate under; defaults to the .NET (Core) ones both the test and source project target.
   [Parameter(ParameterSetName = "Run")]
   [string[]]$Framework,
   [Parameter(ParameterSetName = "Run")]
@@ -186,6 +186,11 @@ if (-not $Framework) {
   foreach ($skipped in $testTfms | Where-Object { $sourceTfms -notcontains $_ }) {
     Write-Warning "Skipping $skipped`: $SourceProject does not target it, so Stryker would mutate another framework."
   }
+  # Stryker's mtp runner fails test discovery on .NET Framework, and its vstest runner kills no mutants of xUnit v3 tests.
+  foreach ($skipped in $Framework | Where-Object { $_ -match '^net4\d+$' }) {
+    Write-Warning "Skipping $skipped`: Stryker cannot run xUnit v3 tests on .NET Framework."
+  }
+  $Framework = @($Framework | Where-Object { $_ -notmatch '^net4\d+$' })
 }
 if (-not $Framework) { throw "No target framework shared by $TestProject and $SourceProject; pass -Framework." }
 
@@ -216,8 +221,11 @@ $index = 0
 # Build servers would outlive the run and keep files in the temporary copies locked.
 $previousNodeReuse = $env:MSBUILDDISABLENODEREUSE
 $previousSharedCompilation = $env:UseSharedCompilation
+$previousStrykerMtp = $env:StrykerMtp
 $env:MSBUILDDISABLENODEREUSE = "1"
 $env:UseSharedCompilation = "false"
+# Switches the test project to Microsoft.Testing.Platform, see the comment in its csproj.
+$env:StrykerMtp = "true"
 
 try {
   while ($pending.Count -gt 0 -or $running.Count -gt 0) {
@@ -230,12 +238,18 @@ try {
 
       Write-Host "Copying sources for $tfm"
       Copy-SourceTree $sourceRoot $copyRoot
+      # Stryker cannot analyze a project that was never restored.
+      dotnet restore (Join-Path $copyRoot $Solution) --verbosity quiet
+      if ($LASTEXITCODE -ne 0) {
+        throw "dotnet restore failed (exit code $LASTEXITCODE)"
+      }
 
       # Stryker needs the solution to build .NET Framework targets.
       $strykerArgs = @(
         "stryker",
         "--solution", "`"$(Join-Path $copyRoot $Solution)`"",
         "--target-framework", $tfm,
+        "--test-runner", "mtp",
         "--concurrency", $concurrency,
         "--output", "`"$outputDir`""
       )
@@ -285,6 +299,7 @@ try {
   }
   $env:MSBUILDDISABLENODEREUSE = $previousNodeReuse
   $env:UseSharedCompilation = $previousSharedCompilation
+  $env:StrykerMtp = $previousStrykerMtp
 }
 
 Write-Host "`n=== Mutation summary ===" -ForegroundColor Cyan

@@ -13,6 +13,10 @@
 		<Description>Gmtl.HandyLib.Tests-Description</Description>
 	</PropertyGroup>
 
+	<PropertyGroup Condition="'$(StrykerMtp)' == 'true'">
+		<UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<None Remove="Resources\EmbeddedResourceTextFile.txt" />
 	</ItemGroup>
@@ -24,7 +28,9 @@
 
 	<ItemGroup>
 		<!-- mtp-off: run under VSTest so `dotnet test` filters, CI and Stryker work unchanged (MTP needs a global.json opt-in on the .NET 10 SDK). -->
-		<PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+		<PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" Condition="'$(StrykerMtp)' != 'true'" />
+		<!-- Script-MutationTests.ps1 sets StrykerMtp: Stryker kills no mutants of xUnit v3 tests through VSTest, only through MTP. -->
+		<PackageReference Include="xunit.v3" Version="4.0.4" Condition="'$(StrykerMtp)' == 'true'" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 	</ItemGroup>
