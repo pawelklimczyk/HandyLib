@@ -507,20 +507,6 @@
             </summary>
             <remarks>The result is not safe as HTML; encode it on output.</remarks>
         </member>
-        <member name="M:Gmtl.HandyLib.HLString.SanitizeMemoHtml(System.String)">
-            <summary>
-            Allow-list sanitizer for rich-text (memo) values. Keeps the tags span, div, p, br, h1-h6, ul, ol, li,
-            b, strong, i, em, italic and u, with the attributes style and class. Other elements are removed but
-            their text is kept, except elements such as script, style or iframe, which are removed with their content.
-            Returns input unchanged when it is null or empty. Available on .NET 8 and later.
-            </summary>
-        </member>
-        <member name="M:Gmtl.HandyLib.HLString.ToSafeHtml(System.String)">
-            <summary>
-            Sanitizes untrusted text with <see cref="M:Gmtl.HandyLib.HLString.SanitizeMemoHtml(System.String)"/> and converts its line breaks with
-            <see cref="M:Gmtl.HandyLib.HLString.StringToHtml(System.String)"/>. The result can be rendered as raw HTML. Available on .NET 8 and later.
-            </summary>
-        </member>
         <member name="T:Gmtl.HandyLib.HLTasks">
             <summary>
             System.Threading.Tasks extensions
